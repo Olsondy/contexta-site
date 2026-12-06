@@ -1,0 +1,8 @@
+# Keep text files LF across Windows and Unix.
+* text=auto eol=lf
+
+# GitHub language stats should reflect the React/TypeScript site only:
+# promo composition pages and design prototypes are not product code.
+promo/**/*.html linguist-documentation
+prototypes/** linguist-documentation
+studio/** linguist-documentation

@@ -3,7 +3,7 @@
 # 需要 fonttools（pip install fonttools brotli）与 contexta-client 仓库中的完整字体。
 set -euo pipefail
 cd "$(dirname "$0")"
-FULL="${CTXA_FONT_DIR:-../../contexta-client/resources/fonts/full}"
+FULL="${CTXA_FONT_DIR:-../../../contexta-client/resources/fonts/full}"
 CHARS="$(mktemp)"
 python3 - "$CHARS" comp*.html <<'PY'
 import sys

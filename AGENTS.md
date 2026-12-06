@@ -1,6 +1,6 @@
 # AGENTS.md
 
-contexta-site 的维护说明：Contexta｜语境助手的产品官网（纯静态单页）和宣传短片源码。
+contexta-site 的维护说明：Contexta｜语境助手的产品官网和宣传短片源码。
 
 ## 目录
 
@@ -9,11 +9,9 @@ contexta-site 的维护说明：Contexta｜语境助手的产品官网（纯静�
 | `index.html` | 官网单页 |
 | `assets/` | 页面 `site.css` / `site.js`、客户端演示 `demo.css` / `demo.js`、Logo、字体与图片 |
 | `scripts/subset-fonts.sh` | 按页面用字重新生成中文字体子集 |
-| `promo/` | 宣传短片：合成页、配乐、解说与渲染脚本，以及成片，见 [promo/README.md](promo/README.md) |
+| `promo/` | 宣传短片，按版本分目录（`v4/`、`v5/`）：合成页、配乐、解说与渲染脚本，以及成片，见 [promo/README.md](promo/README.md) |
 | `PRODUCT.md` | 官网可以说什么、不能说什么 |
 | `DESIGN.md` | 视觉系统（沿用小程序的设计令牌）与页面结构 |
-
-页面没有构建步骤，也不依赖第三方脚本或外部字体服务；保持这一点。
 
 ## 本地预览与部署
 
@@ -47,4 +45,4 @@ python3 -m http.server 8000   # 打开 http://localhost:8000
 
 ## 宣传短片
 
-主版本是 `promo/out/contexta-30s-v4-vo.mp4`（30 秒竖屏，中文解说）。各版本说明、制作流程、解说生成和用 DAW 重做配乐的方法见 [promo/README.md](promo/README.md)。
+主版本是 `promo/v4/out/contexta-30s-v4-vo.mp4`（30 秒竖屏，中文解说）。各版本说明、制作流程、解说生成和用 DAW 重做配乐的方法见 [promo/README.md](promo/README.md)。

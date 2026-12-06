@@ -1,0 +1,30 @@
+{
+ "size": {
+  "w": 390,
+  "h": 844
+ },
+ "word": "deposit",
+ "home": {
+  "card": {
+   "x": 264,
+   "y": 540
+  },
+  "openFrames": 61
+ },
+ "q": {
+  "assist": {
+   "x": 333,
+   "y": 144
+  },
+  "qScrollFrames": 31,
+  "optPick": {
+   "x": 195,
+   "y": 307
+  },
+  "optRight": {
+   "x": 195,
+   "y": 672
+  },
+  "expFrames": 55
+ }
+}

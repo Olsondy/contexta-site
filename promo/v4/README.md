@@ -1,4 +1,4 @@
-# 宣传短片
+# 宣传短片 v4
 
 Contexta 的竖屏宣传短片（1080×1920，30fps）。画面、配乐与音效全部由本目录的代码生成，没有使用第三方版权素材。
 
@@ -21,7 +21,7 @@ Contexta 的竖屏宣传短片（1080×1920，30fps）。画面、配乐与音�
 ## 制作 v4
 
 ```bash
-cd promo
+cd promo/v4
 python3 audio-v4.py                                                         # 配乐与音效 → out/audio-v4.wav
 python3 render.py --comp comp-v4.html --audio out/audio-v4.wav --out out/contexta-30s-v4.mp4
 TTS_URL=http://<GPU 主机>:8808 TTS_API_KEY=... python3 tts-vo-v4.py --takes 3   # 解说 → out/vo/

@@ -9,6 +9,5 @@ promo/v5/out/*/master/
 promo/v5/out/*/*-pop-vo.mp4
 
 # Local secrets (API keys)
-.env.txt
 .env/
 .env

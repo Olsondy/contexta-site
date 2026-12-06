@@ -1,6 +1,6 @@
-"""v5 60 秒全片的中文解说：逐句请求 Fish Audio TTS（音色见 contexta-site/.env.txt 的 FISH_AUDIO_MODEL_ID），
-（默认 Fish Audio 公开音色「温柔动听女声」，--voice 可换）每句生成若干版本，去首尾静音后存为 out/vo/<句号>-t<版本>.wav，并报告时长能否放进时间窗。
-密钥只从 .env.txt 读取，不打印。时间窗对齐 film.html / film-v.html 的镜头表（T0=9.45，112 BPM，每镜两小节）。
+"""v5 60 秒全片的中文解说：逐句请求 Fish Audio TTS（音色取 contexta-site/.env 的 FISH_AUDIO_MODEL_ID，
+当前为公开音色「温柔动听女声」，--voice 可临时换）每句生成若干版本，去首尾静音后存为 out/vo/<音色 id 前 8 位>/<句号>-t<版本>.wav，并报告时长能否放进时间窗。
+密钥只从 .env 读取，不打印。时间窗对齐 film.html / film-v.html 的镜头表（T0=9.45，112 BPM，每镜两小节）。
 用法：python3 film-vo.py [--takes 2] [--first-take 0] [--lines 3 5] [--text N=新台词 ...]
 """
 import argparse, io, json, subprocess, urllib.request, urllib.error, wave, struct
@@ -32,7 +32,7 @@ LINES = [
 
 def env():
     vals = {}
-    for line in (HERE.parent.parent / '.env.txt').read_text().splitlines():
+    for line in (HERE.parent.parent / '.env').read_text().splitlines():
         if '=' in line and not line.lstrip().startswith('#'):
             k, v = line.split('=', 1)
             vals[k.strip()] = v.strip().strip('"\'')
@@ -60,12 +60,12 @@ ap.add_argument('--first-take', type=int, default=0)
 ap.add_argument('--lines', type=int, nargs='*')
 ap.add_argument('--text', nargs='*', default=[], help='N=台词，替换第 N 句')
 ap.add_argument('--model', default='s2.1-pro-free')  # 账户无余额时 s1 返回 402，免费模型可用
-ap.add_argument('--voice', default='faccba1a8ac54016bcfc02761285e67f', help='Fish Audio 公开音色 id，默认「温柔动听女声」；结果存到 out/vo/<id 前 8 位>/')
+ap.add_argument('--voice', help='Fish Audio 音色 id，默认取 .env 的 FISH_AUDIO_MODEL_ID；结果存到 out/vo/<id 前 8 位>/')
 a = ap.parse_args()
 override = {int(k): v for k, v in (t.split('=', 1) for t in a.text)}
 key, voice = env()
-if a.voice:
-    voice, OUT = a.voice, OUT / a.voice[:8]
+voice = a.voice or voice
+OUT = OUT / voice[:8]
 OUT.mkdir(parents=True, exist_ok=True)
 for i, (t0, t1, text) in enumerate(LINES, 1):
     if a.lines and i not in a.lines:

@@ -30,6 +30,6 @@ python3 film-mix.py --orient vertical --styles bounce pop         # 全片配音
 python3 film-mix.py --orient vertical --styles bounce pop --hook  # 钩子配音混音
 ```
 
-横版把 `film-v.html` 换成 `film.html`、`--orient` 换成 `landscape`。钩子是全片开场到品牌出场，硬接结尾的微信搜索落版，剪点与配乐的小节对齐。依赖：Node（`playwright-core`，使用本机 Chrome）、Python 3、ffmpeg；生成解说需要 `contexta-site/.env.txt` 里的 Fish Audio 密钥。
+横版把 `film-v.html` 换成 `film.html`、`--orient` 换成 `landscape`。钩子是全片开场到品牌出场，硬接结尾的微信搜索落版，剪点与配乐的小节对齐。依赖：Node（`playwright-core`，使用本机 Chrome）、Python 3、ffmpeg；生成解说需要 `contexta-site/.env` 里的 Fish Audio 密钥与音色（`FISH_AUDIO_API_KEY`、`FISH_AUDIO_MODEL_ID`）。
 
 仓库只保存 bounce 配乐的四个成片；pop 成片、画面底片与 WAV 被 Git 忽略，需要时按上面的命令重新生成。`v5/fonts/` 的字体与小程序一致，许可文件随附（Noto、Jaldi 为 OFL，Satoshi 为 ITF FFL，仓耳渔阳体见 NOTICE）。

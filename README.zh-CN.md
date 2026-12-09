@@ -13,7 +13,7 @@
 
 ## 技术栈
 
-Vite、React 19 与 TypeScript。两个页面在构建时预渲染成静态 HTML，再在浏览器里接管交互。格式与 Lint 用 Biome，包管理用 pnpm。
+Vite、React 19 、TypeScript。
 
 ## 快速开始
 

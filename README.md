@@ -13,7 +13,7 @@ In Contexta, you pick a wordbook, choose a word and work through its set of cont
 
 ## Tech stack
 
-Vite, React 19 and TypeScript. Both pages are prerendered to static HTML at build time and hydrated in the browser. Formatting and linting use Biome; the package manager is pnpm.
+Vite, React 19, TypeScript.
 
 ## Getting started
 

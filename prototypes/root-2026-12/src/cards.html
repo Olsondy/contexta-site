@@ -1,0 +1,97 @@
+<!--@style-->
+/* ---------- F · Cards ---------- */
+.desk { position: relative; min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 24px; padding-top: 68px; overflow: hidden; }
+.desk-copy { align-self: end; padding-bottom: clamp(28px, 5vh, 56px); display: grid; gap: 28px; justify-items: start; }
+.desk-copy h1 { font: 700 clamp(56px, 8.6vw, 140px)/1.2 var(--cn); }
+.desk-copy p { color: var(--ink-2); max-width: 21em; }
+.desk-copy .kicker { font-size: 11px; }
+
+.deal { position: relative; height: 460vh; }
+.deal-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; padding: 96px var(--side) 0; }
+.deal-stage h2 { font: 700 clamp(30px, 3.6vw, 58px)/1.35 var(--cn); max-width: 12em; position: relative; z-index: 2; }
+.deal-stage .table { position: absolute; inset: 0; perspective: 1600px; --cw: clamp(150px, 19vw, 280px); }
+.deal-stage .card .word { font-size: clamp(26px, 2.6vw, 40px); }
+.deal-stage .card .def { margin-top: 0; font-size: clamp(15px, 1.4vw, 21px); }
+
+@media (max-width: 860px) {
+  .desk { grid-template-columns: 1fr; padding-top: 84px; }
+  .desk-copy { order: 2; align-self: start; padding-top: 24px; }
+  .deal-stage .table { --cw: min(40vw, 180px); }
+  .deal-stage .card .en { font-size: 12px; }
+  .deal-stage .card .cn { display: none; }
+}
+<!--@end-->
+<!--@hero-->
+  <section class="desk wrap" aria-labelledby="hero-title">
+    <div class="desk-copy">
+      <h1 id="hero-title">翻一张，<br>练一个词。</h1>
+      <p>选一个词，做完它的语境题组，立刻看到解析和易混词辨析。</p>
+      <a class="btn" href="#get">打开小程序</a>
+      <p class="kicker">示例词卡 · 托福·综合词汇 · 非官方内容</p>
+    </div>
+    <div class="deck" data-deck>
+      <p class="deck-hint" aria-hidden="true"><span><b>拖走</b>换词</span><span><b>轻点</b>翻面</span></p>
+    </div>
+  </section>
+
+  <section class="deal" data-deal aria-labelledby="deal-title">
+    <div class="deal-stage">
+      <h2 id="deal-title">同一个词，<br>换个语境，就是另一个意思。</h2>
+      <div class="table" data-table></div>
+    </div>
+  </section>
+<!--@end-->
+<!--@script-->
+;(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+  const { front, back } = CTXA_DECK
+  const words = CTXA_WORDS
+  CTXA_DECK.mount(document.querySelector('[data-deck]'), words)
+
+  // ================= Dealt cards: one word, four contexts =================
+  const deal = document.querySelector('[data-deal]')
+  const table = deal.querySelector('[data-table]')
+  const deposit = words.find((w) => w.word === 'deposit')
+  const dealt = deposit.senses.slice(0, 4).map((s, k) => {
+    const el = document.createElement('div')
+    el.className = 'card'
+    el.innerHTML = front(deposit, k, 4).replace(/\d+ \/ \d+/, `0${k + 1} / 04`) + back('deposit', s, s.examples[k === 1 ? 1 : 0])
+    table.appendChild(el)
+    return { el, seed: [-7, 4, -3, 6][k] }
+  })
+  const slots = () => {
+    const tw = table.clientWidth, th = table.clientHeight, cw = dealt[0].el.offsetWidth, ch = dealt[0].el.offsetHeight
+    if (tw < 860) {
+      const gx = cw * 0.56, gy = ch * 0.56
+      return [[-gx, -gy + 60], [gx, -gy + 60], [-gx, gy + 60], [gx, gy + 60]].map(([x, y]) => [x, y])
+    }
+    const gap = Math.min(28, tw * 0.02), total = cw * 4 + gap * 3
+    return [0, 1, 2, 3].map((k) => [-total / 2 + cw / 2 + k * (cw + gap), th * 0.12])
+  }
+  const renderDeal = () => {
+    const r = deal.getBoundingClientRect()
+    const p = clamp(-r.top / (deal.offsetHeight - innerHeight))
+    const S = slots(), th = table.clientHeight
+    dealt.forEach((c, k) => {
+      const a = 0.04 + k * 0.17
+      const move = reduced ? (p > a ? 1 : 0) : clamp((p - a) / 0.11)
+      const e = 1 - Math.pow(1 - move, 3)
+      const flip = reduced ? (p > a + 0.1 ? 1 : 0) : clamp((p - a - 0.08) / 0.08)
+      const fe = flip * flip * (3 - 2 * flip)
+      const x = S[k][0] * e, y = th * 0.62 * (1 - e) + S[k][1] * e
+      const rot = c.seed * (1 - e * 0.7)
+      const lift = Math.sin(fe * Math.PI) * 40
+      c.el.style.transform = `translate3d(${x}px, ${y}px, ${lift}px) rotateZ(${rot}deg) rotateY(${180 - fe * 180 + 180}deg)`
+      c.el.style.zIndex = String(10 + k)
+      c.el.style.opacity = move > 0 || k === 0 ? '1' : '0'
+    })
+  }
+
+  // ================= Loop =================
+  let dealOn = false
+  const loop = () => { if (dealOn) { renderDeal(); requestAnimationFrame(loop) } }
+  new IntersectionObserver(([e]) => { const was = dealOn; dealOn = e.isIntersecting; if (dealOn && !was) requestAnimationFrame(loop) }).observe(deal)
+  document.fonts.ready.then(() => { renderDeal() })
+})()
+<!--@end-->

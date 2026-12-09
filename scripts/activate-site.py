@@ -12,6 +12,11 @@ import tarfile
 import tempfile
 
 
+# The archive carries the built site under site/; Nginx serves current/site/.
+ALLOWED_SUFFIXES = {".html", ".js", ".css", ".woff2", ".svg", ".png", ".jpg", ".webp", ".mp4", ".txt"}
+REQUIRED = ("site/index.html", "site/studio/index.html")
+
+
 def activate(root, archive_path, release, checksum):
     if not re.fullmatch(r"[0-9a-f]{40}-[0-9]+-[0-9]+", release):
         raise ValueError("Invalid commit/run/attempt release identifier")
@@ -41,20 +46,22 @@ def activate(root, archive_path, release, checksum):
                         or path.is_absolute()
                         or ".." in path.parts
                         or any(part.startswith(".") for part in path.parts)
-                        or not (path == PurePosixPath("product/index.html") or path.parts[:2] == ("product", "assets"))
+                        or len(path.parts) < 2
+                        or path.parts[0] != "site"
+                        or path.suffix not in ALLOWED_SUFFIXES
                         or path in seen
                     ):
                         raise ValueError(f"Unsupported archive member: {member.name}")
                     seen.add(path)
                     total += member.size
                     if total > 100 * 1024 * 1024 or len(seen) > 2000:
-                        raise ValueError("Static archive exceeds the product site's size/file budget")
+                        raise ValueError("Static archive exceeds the site's size/file budget")
                     destination = staging / path
                     destination.parent.mkdir(parents=True, exist_ok=True, mode=0o755)
                     with archive.extractfile(member) as source, destination.open("xb") as output:
                         shutil.copyfileobj(source, output)
                     destination.chmod(0o644)
-            for required in ("product/index.html", "product/assets/site.css", "product/assets/site.js"):
+            for required in REQUIRED:
                 if not (staging / required).is_file() or (staging / required).stat().st_size == 0:
                     raise ValueError(f"Required file missing or empty: {required}")
             (staging / "release.txt").write_text(f"release={release}\nsha256={checksum}\n", encoding="ascii")
@@ -67,7 +74,7 @@ def activate(root, archive_path, release, checksum):
         finally:
             link.unlink(missing_ok=True)
     archive_path.unlink()
-    print(f"Activated static product release {release}")
+    print(f"Activated static site release {release}")
 
 
 def main():

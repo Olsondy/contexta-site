@@ -10,7 +10,7 @@ import tarfile
 import tempfile
 
 
-MAX_ARCHIVE_BYTES = 25 * 1024 * 1024
+MAX_ARCHIVE_BYTES = 32 * 1024 * 1024
 DEPLOY_ROOT = Path("/srv/contexta/site")
 
 
@@ -20,7 +20,7 @@ def deployment_arguments(command):
         command,
     )
     if not match:
-        raise ValueError("Only static product deployment is allowed")
+        raise ValueError("Only static site deployment is allowed")
     return match.groups()
 
 
@@ -35,7 +35,7 @@ def receive(root, stream, command):
             while chunk := stream.read(64 * 1024):
                 total += len(chunk)
                 if total > MAX_ARCHIVE_BYTES:
-                    raise ValueError("Compressed archive exceeds the 25 MiB upload budget")
+                    raise ValueError("Compressed archive exceeds the 32 MiB upload budget")
                 output.write(chunk)
             output.close()
             # Both scripts are installed by the administrator in a root-owned directory.

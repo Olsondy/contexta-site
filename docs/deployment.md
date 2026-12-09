@@ -1,12 +1,22 @@
-# 产品页自动部署
+# 官网自动部署
 
 ## 发布边界
 
-本项目独立发布 `index.html` 和 `assets/`，不发布 `promo/`，不安装 Node、不构建 Server、不重启 Web/Worker，也不自动修改 Nginx。访问地址为 `https://mycontexta.com/product/`。
+本项目在 GitHub Actions 中用 Node 构建 `dist/`（Vite + React，构建时预渲染），只发布 `dist/` 的内容，不发布 `promo/` 与 `prototypes/`；不构建 Server、不重启 Web/Worker，也不自动修改 Nginx。访问地址为 `https://mycontexta.com/`（Contexta）与 `https://mycontexta.com/studio/`（Edition Loom），旧地址 `/product` 由 Nginx 308 到 `/`。
 
-首次同域分流仍需按 [Server 产品页接入说明](../../contexta-server/docs/architecture/product-site-deployment.md)准备 Nginx：`/product` 补齐斜杠，`/product/` 和 `/product/assets/` 从 `/srv/contexta/site/current/` 下读取文件；根首页仍代理 Next.js。后续只更新静态版本，不 reload Nginx。
+Nginx 按 [Server 官网接入说明](../../contexta-server/docs/architecture/product-site-deployment.md)配置：`/`、`/studio/`、`/assets/`、`/media/` 与 favicon 从 `/srv/contexta/site/current/site/` 读取，`/product` 与 `/product/` 308 到 `/`。后续只更新静态版本，不 reload Nginx。
 
-启用本仓库 `.github/workflows/deploy-site.yml` 后，`main` 的页面、资源或部署脚本变化会触发校验和部署，也支持 Actions 页面手动执行。手动执行也只允许 `main`。部署并发串行，不中途取消正在上传的版本。首次接入完成前，使用 GitHub 自带的禁用工作流功能暂停发布，不再配置额外的启用变量。
+启用本仓库 `.github/workflows/deploy-site.yml` 后，`main` 的页面、源码、依赖或部署脚本变化会触发构建、校验和部署，也支持 Actions 页面手动执行。手动执行也只允许 `main`。部署并发串行，不中途取消正在上传的版本。首次接入完成前，使用 GitHub 自带的禁用工作流功能暂停发布，不再配置额外的启用变量。
+
+## 2026-12 切换到 `site/` 布局
+
+本次改版把归档目录从 `product/` 改为 `site/`，并放宽上传上限到 32 MiB（含两版宣传片）。服务器上的 `receive-site.py`、`activate-site.py` 由 root 持有，旧版会拒绝新归档，因此按以下顺序切换，中间 `/product/` 会短暂 404：
+
+1. 管理员用日常管理密钥把新版 `scripts/receive-site.py` 与 `scripts/activate-site.py` 安装到 `/usr/local/libexec/contexta-site/`（见下文“部署公钥限制”）。
+2. 合并到 `main`，等工作流上传并切换到第一份 `site/` 版本。
+3. 立即同步 contexta-server `deploy/nginx/contexta.conf` 的官网 virtual host，`sudo nginx -t` 后 reload，验证 `/`、`/studio/`、资源、宣传片与 `/product` 跳转。
+
+回退到切换前的版本时，需要同时恢复旧版 Nginx 配置与旧版脚本。
 
 ## 一次性准备
 
@@ -39,7 +49,7 @@ sudo install -m 644 -o root -g root receive-site.py activate-site.py \
 restrict,command="/usr/bin/timeout 180 /usr/bin/python3 -I -B /usr/local/libexec/contexta-site/receive-site.py" ssh-ed25519 <Site 部署公钥内容> contexta-site-github-actions
 ```
 
-`restrict` 禁用终端、端口转发、Agent/X11 转发和用户 SSH rc；强制命令仅接受 `contexta-site deploy <commit-run-attempt> <sha256>`，从标准输入读取最多 25 MiB 的压缩静态归档，再调用固定的校验与激活脚本。超时为 180 秒，Python 使用隔离模式。普通命令、交互式登录、`sudo`、远程 Python、SFTP 和 SCP 都不在允许范围内，不能用这把密钥读取或写入任意服务器文件。
+`restrict` 禁用终端、端口转发、Agent/X11 转发和用户 SSH rc；强制命令仅接受 `contexta-site deploy <commit-run-attempt> <sha256>`，从标准输入读取最多 32 MiB 的压缩静态归档，再调用固定的校验与激活脚本。超时为 180 秒，Python 使用隔离模式。普通命令、交互式登录、`sudo`、远程 Python、SFTP 和 SCP 都不在允许范围内，不能用这把密钥读取或写入任意服务器文件。
 
 限制作用于这一把密钥，不改变登录账号经其他管理密钥获得的权限。仅添加 `restrict` 而没有强制命令仍会允许执行远程命令；不得移除强制命令或把它改回从标准输入执行 Python。接收脚本、激活脚本及父目录必须归 root 所有且不可由普通用户写入。
 
@@ -59,7 +69,7 @@ restrict,command="/usr/bin/timeout 180 /usr/bin/python3 -I -B /usr/local/libexec
 
 工作流强制校验已知主机，不使用 `StrictHostKeyChecking=no` 或在流水线中临时信任扫描结果。不要直接复用管理员私钥。
 
-部署公钥只需装在服务器，不另存为 Secret。完成 Secrets 与目录权限后，在 Actions 的 `Deploy product site` 页面启用工作流，再手动运行 `main`。首次上传通过后再切换、检查并 reload Nginx，然后验证公网产品页和资源。当前已完成首次接入并启用工作流，之后推送到 `main` 即自动发布，无额外人工构建。需要暂停时使用该页面菜单中的 `Disable workflow`；禁用期间校验与部署都不自动运行，需要本地检查。
+部署公钥只需装在服务器，不另存为 Secret。完成 Secrets 与目录权限后，在 Actions 的 `Deploy site` 页面启用工作流，再手动运行 `main`。首次上传通过后再切换、检查并 reload Nginx，然后验证公网产品页和资源。当前已完成首次接入并启用工作流，之后推送到 `main` 即自动发布，无额外人工构建。需要暂停时使用该页面菜单中的 `Disable workflow`；禁用期间校验与部署都不自动运行，需要本地检查。
 
 GitHub CLI 也可以从本机设置这些值；私钥以文件输入，避免回显：
 
@@ -79,11 +89,11 @@ gh workflow run deploy-site.yml --ref main --repo Olsondy/contexta-site
 
 ## 日常修改
 
-1. 修改 `index.html`、`assets/site.css` 或 `assets/site.js`，按原流程本地预览。中文文案变化时，先运行 `./scripts/subset-fonts.sh`，把生成的字体子集一并提交；CI 不依赖相邻 Client 仓库完整字体，也不会自动补字。
-2. 运行 `python3 scripts/package-site.py` 校验引用。尚未提供的小程序码是明确允许的缺失项，保留页面既有品牌回退；其他缺失的 HTML/CSS 资源会阻止发布。
-3. 提交推送 `main`，查看 Actions 的校验和部署结果。只改文档或宣传短片不会自动部署；需要时可手动触发。
+1. 修改 `src/` 或页面 HTML，用 `pnpm dev` 本地预览。中文文案变化时，先运行 `./scripts/subset-fonts.sh`，把生成的字体子集一并提交；CI 不依赖相邻 Client 仓库完整字体，也不会自动补字。宣传片换片时运行 `./scripts/promo-web.sh <竖版.mp4> <横版.mp4>`。
+2. 运行 `pnpm build && python3 scripts/package-site.py` 校验发布内容：两页必须存在且已预渲染，HTML/CSS 引用的文件必须都在 `dist/` 内，文件类型限于页面、脚本、样式、字体、图片和 MP4，压缩归档不超过 32 MiB。
+3. 提交推送 `main`，查看 Actions 的构建、校验和部署结果。只改文档或宣传短片源码不会自动部署；需要时可手动触发。
 
-工作流不使用 `git archive` 打包整个仓库，只打包经过校验的页面与资源。版本名由完整 commit SHA、run ID 和 attempt 组成。`deploy-site.sh` 通过一次 SSH 把静态归档发送给固定接收脚本，不上传或执行客户端提供的代码。远端核对 SHA-256 和归档路径，拒绝越界文件、链接、重复成员及缺少必要文件的归档，上传或校验失败不会改变当前指针。
+工作流不使用 `git archive` 打包整个仓库，只打包经过校验的 `dist/`。版本名由完整 commit SHA、run ID 和 attempt 组成。`deploy-site.sh` 通过一次 SSH 把静态归档发送给固定接收脚本，不上传或执行客户端提供的代码。远端核对 SHA-256 和归档路径，拒绝越界文件、链接、重复成员及缺少必要文件的归档，上传或校验失败不会改变当前指针。
 
 ## 目录与回退
 
@@ -92,9 +102,12 @@ gh workflow run deploy-site.yml --ref main --repo Olsondy/contexta-site
 ├── incoming/                         待校验的归档；成功激活后删除
 ├── releases/<commit>-<run>-<attempt>/
 │   ├── release.txt                   commit/run 与归档 SHA-256
-│   └── product/
-│       ├── index.html
-│       └── assets/
+│   └── site/
+│       ├── index.html                /
+│       ├── studio/index.html         /studio/
+│       ├── assets/                   带哈希的 JS/CSS/字体
+│       ├── media/                    网页版宣传片与封面
+│       └── favicon.svg、edition-loom.png
 └── current -> releases/<commit>-<run>-<attempt>
 ```
 
@@ -105,14 +118,14 @@ gh workflow run deploy-site.yml --ref main --repo Olsondy/contexta-site
 ```bash
 cd /srv/contexta/site
 previous='<上一份已验收的发布目录名>'
-test -s "releases/$previous/product/index.html"
+test -s "releases/$previous/site/index.html"
 ln -s "releases/$previous" current.rollback
 mv -Tf current.rollback current
 ```
 
 上述回退通过日常管理密钥执行；受限的 GitHub 部署密钥不接受这些 Shell 命令。
 
-不需要回滚 Server 镜像或 reload Nginx。Nginx 应为未带哈希文件名的页面、CSS、JS 和字体配置 `Cache-Control: no-cache`。成功上传只证明静态目录已切换，不等于 DNS、TLS、Nginx 分流或页面视觉已验收；首次接通后仍需验证真实网址。失败的上传归档、未启用版本和历史目录由运维按需要清理。
+不需要回滚 Server 镜像或 reload Nginx。Nginx 为页面、`media/` 与 favicon 配置 `Cache-Control: no-cache`；`assets/` 文件名带内容哈希，可长期缓存。成功上传只证明静态目录已切换，不等于 DNS、TLS、Nginx 分流或页面视觉已验收；首次接通后仍需验证真实网址。失败的上传归档、未启用版本和历史目录由运维按需要清理。
 
 ## 验证记录
 

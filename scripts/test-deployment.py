@@ -34,9 +34,9 @@ class DeploymentTests(unittest.TestCase):
         release = "a" * 40 + f"-10-{version}"
         archive = self.root / "incoming" / f"{release}.tar.gz"
         entries = {
-            "product/index.html": f"version {version}".encode(),
-            "product/assets/site.css": b"body {}",
-            "product/assets/site.js": b"'use strict'",
+            "site/index.html": f"version {version}".encode(),
+            "site/studio/index.html": b"studio",
+            "site/assets/contexta-abc123.js": b"'use strict'",
         }
         entries.update(extra or {})
         with tarfile.open(archive, "w:gz") as output:
@@ -54,27 +54,27 @@ class DeploymentTests(unittest.TestCase):
         first = self.archive(1)
         self.activate(first)
         self.assertFalse(first[0].exists())
-        self.assertEqual((self.root / "current/product/index.html").read_text(), "version 1")
+        self.assertEqual((self.root / "current/site/index.html").read_text(), "version 1")
         self.activate(self.archive(2))
-        self.assertEqual((self.root / "current/product/index.html").read_text(), "version 2")
-        self.assertEqual((self.root / "releases" / first[1] / "product/index.html").read_text(), "version 1")
+        self.assertEqual((self.root / "current/site/index.html").read_text(), "version 2")
+        self.assertEqual((self.root / "releases" / first[1] / "site/index.html").read_text(), "version 1")
 
     def test_checksum_failure_keeps_current(self):
         self.activate(self.archive(1))
         archive, release, _ = self.archive(2)
         with self.assertRaisesRegex(ValueError, "checksum mismatch"):
             self.activate((archive, release, "0" * 64))
-        self.assertEqual((self.root / "current/product/index.html").read_text(), "version 1")
+        self.assertEqual((self.root / "current/site/index.html").read_text(), "version 1")
 
     def test_invalid_members_never_activate(self):
-        for index, member in enumerate(["../escape", "promo/film.mp4", "product/assets/../../escape", "product/assets/.env"], 1):
+        for index, member in enumerate(["../escape", "promo/film.mp4", "product/index.html", "site/../escape", "site/assets/.env", "site/run.sh", "site"], 1):
             with self.subTest(member=member), self.assertRaises(ValueError):
                 self.activate(self.archive(index, {member: b"invalid"}))
         self.assertFalse((self.root / "current").exists())
 
     def test_missing_required_file_never_activates(self):
         with self.assertRaisesRegex(ValueError, "missing or empty"):
-            self.activate(self.archive(1, {"product/assets/site.js": b""}))
+            self.activate(self.archive(1, {"site/studio/index.html": b""}))
         self.assertFalse((self.root / "current").exists())
 
     def test_existing_real_directory_is_not_replaced(self):
@@ -89,23 +89,51 @@ class DeploymentTests(unittest.TestCase):
             self.activate(self.archive(1))
         finally:
             os.umask(previous)
-        for path in (self.root / "current/product").rglob("*"):
+        for path in (self.root / "current/site").rglob("*"):
             self.assertEqual(path.stat().st_mode & 0o777, 0o755 if path.is_dir() else 0o644)
 
+    def dist(self, files):
+        dist = self.root / "dist"
+        for name, body in files.items():
+            (dist / name).parent.mkdir(parents=True, exist_ok=True)
+            (dist / name).write_text(body)
+        return dist
+
+    def test_packager_accepts_built_site(self):
+        dist = self.dist({
+            "index.html": '<link href="/assets/a.css" rel="stylesheet"><a href="/studio/">s</a><video poster="/media/p.jpg"></video>',
+            "studio/index.html": '<a href="/">c</a><script src="/assets/b.js"></script>',
+            "assets/a.css": '@font-face { src: url("/assets/f.woff2") }',
+            "assets/b.js": "'use strict'",
+            "assets/f.woff2": "font",
+            "media/p.jpg": "jpg",
+        })
+        self.assertEqual(len(package.validate(dist)), 6)
+
     def test_packager_rejects_missing_assets(self):
-        (self.root / "assets").mkdir()
-        (self.root / "index.html").write_text('<img src="assets/missing.png">')
-        (self.root / "assets/site.css").write_text("body {}")
-        (self.root / "assets/site.js").write_text("'use strict'")
+        dist = self.dist({"index.html": '<img src="/assets/missing.png">', "studio/index.html": "studio"})
         with self.assertRaisesRegex(ValueError, "Missing reference"):
-            package.validate(self.root)
+            package.validate(dist)
+
+    def test_packager_rejects_pages_that_were_not_prerendered(self):
+        dist = self.dist({"index.html": '<div id="root"><!--app--></div>', "studio/index.html": "studio"})
+        with self.assertRaisesRegex(ValueError, "not prerendered"):
+            package.validate(dist)
+
+    def test_packager_rejects_unexpected_files(self):
+        for name in ("assets/.env", "assets/tool.sh"):
+            with self.subTest(name=name):
+                dist = self.dist({"index.html": "c", "studio/index.html": "s", name: "x"})
+                with self.assertRaises(ValueError):
+                    package.validate(dist)
+                (dist / name).unlink()
 
     def test_receiver_deploys_archive_without_running_client_code(self):
         archive, release, checksum = self.archive(1)
         body = archive.read_bytes()
         archive.unlink()
         receiver.receive(self.root, io.BytesIO(body), f"contexta-site deploy {release} {checksum}")
-        self.assertEqual((self.root / "current/product/index.html").read_text(), "version 1")
+        self.assertEqual((self.root / "current/site/index.html").read_text(), "version 1")
         self.assertEqual(list((self.root / "incoming").iterdir()), [])
 
     def test_receiver_rejects_commands_before_reading_input(self):
@@ -129,7 +157,7 @@ class DeploymentTests(unittest.TestCase):
         archive.unlink()
         with self.assertRaisesRegex(ValueError, "checksum mismatch"):
             receiver.receive(self.root, io.BytesIO(body), f"contexta-site deploy {release} {'0' * 64}")
-        self.assertEqual((self.root / "current/product/index.html").read_text(), "version 1")
+        self.assertEqual((self.root / "current/site/index.html").read_text(), "version 1")
         self.assertEqual(list((self.root / "incoming").iterdir()), [])
 
     def test_receiver_oversized_upload_removes_partial_file_and_keeps_current(self):
@@ -140,13 +168,13 @@ class DeploymentTests(unittest.TestCase):
         command = f"contexta-site deploy {'b' * 40}-10-1 {'0' * 64}"
         with self.assertRaisesRegex(ValueError, "upload budget"):
             receiver.receive(self.root, io.BytesIO(b"x" * 11), command)
-        self.assertEqual((self.root / "current/product/index.html").read_text(), "version 1")
+        self.assertEqual((self.root / "current/site/index.html").read_text(), "version 1")
         self.assertEqual(list((self.root / "incoming").iterdir()), [])
 
     def test_receiver_rejects_symlink_archive_member(self):
         archive, release, checksum = self.archive(1)
         with tarfile.open(archive, "w:gz") as output:
-            member = tarfile.TarInfo("product/assets/escape")
+            member = tarfile.TarInfo("site/assets/escape.js")
             member.type = tarfile.SYMTYPE
             member.linkname = "/home/deploy/.ssh/authorized_keys"
             output.addfile(member)

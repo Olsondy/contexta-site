@@ -11,3 +11,8 @@ promo/v5/out/*/*-pop-vo.mp4
 # Local secrets (API keys)
 .env/
 .env
+
+# Site build
+node_modules/
+dist/
+.ssr/

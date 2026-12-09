@@ -545,6 +545,7 @@ button {
   border-top: 1px solid var(--line);
 }
 .entry > div {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 16px 24px;
@@ -569,9 +570,11 @@ button {
   color: var(--ink-3);
 }
 .toast {
-  grid-column: 1 / -1;
-  min-height: 1.4em;
-  font-size: 14px;
+  position: absolute;
+  left: 0;
+  bottom: 2px;
+  font-size: 13px;
+  line-height: 1.4;
   color: var(--accent);
 }
 .made {
@@ -634,5 +637,12 @@ button {
   }
   .entry > div {
     grid-template-columns: 1fr;
+  }
+  .toast {
+    left: auto;
+    right: 0;
+    bottom: calc(clamp(20px, 3vw, 36px) + 15px);
+    max-width: calc(100% - 150px);
+    text-align: right;
   }
 }

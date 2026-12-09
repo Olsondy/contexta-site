@@ -13,7 +13,7 @@
 
 ## 技术栈
 
-Vite、React 19 、TypeScript。
+Vite、React 19、TypeScript。
 
 ## 快速开始
 

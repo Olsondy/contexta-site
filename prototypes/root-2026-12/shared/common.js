@@ -28,7 +28,7 @@
   })
 
   // Promo video: muted autoplay while visible, sound toggle, and a room that carries the frame's edges outward.
-  const PROMO_SRC = '../../promo/v5/out/v5-film-60s-vertical-draft.mp4'
+  const PROMO_SRC = '../../public/media/contexta-film-tall.mp4'
   document.querySelectorAll('[data-promo]').forEach((wrap) => {
     const video = wrap.querySelector('video')
     const section = wrap.closest('[data-promo-section]')

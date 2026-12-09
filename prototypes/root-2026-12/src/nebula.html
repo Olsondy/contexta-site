@@ -1,0 +1,248 @@
+<!--@style-->
+/* ---------- E · Nebula ---------- */
+.neb { position: relative; height: 600vh; }
+.neb-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.neb canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
+.neb-hero { position: absolute; left: 0; right: 0; bottom: clamp(28px, 5vh, 56px); display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px 48px; will-change: opacity, transform; }
+.neb-hero h1 { font: 700 clamp(56px, 9.2vw, 150px)/1.2 var(--cn); text-shadow: 0 0 40px var(--ground), 0 0 12px var(--ground); }
+.neb-side { max-width: 21em; display: grid; gap: 22px; justify-items: start; padding-bottom: .6em; }
+.neb-side p { color: var(--ink-2); }
+.neb-side .kicker { font-size: 11px; }
+.cap-set { position: absolute; inset: 0; pointer-events: none; }
+.cap-set .head { position: absolute; top: 96px; left: var(--side); right: var(--side); display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+.cap-set .head .n { font: 700 12px/1 var(--en); letter-spacing: .16em; color: var(--accent); }
+.cap-set .head .def { font: 700 clamp(26px, 3vw, 48px)/1.3 var(--cn); }
+.cap-set .head .pos { font: 700 18px/1 var(--en); color: var(--ink-3); }
+.cap-set .tr { position: absolute; left: var(--side); right: var(--side); bottom: clamp(32px, 9vh, 96px); font-size: clamp(15px, 1.2vw, 18px); color: var(--ink-2); max-width: 34em; }
+.neb-title { position: absolute; top: 96px; right: var(--side); text-align: right; font: 700 clamp(18px, 1.6vw, 24px)/1.5 var(--cn); color: var(--ink-2); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 860px) {
+  .neb-hero { grid-template-columns: 1fr; }
+  .neb-title { display: none; }
+}
+<!--@end-->
+<!--@hero-->
+  <section class="neb" data-neb aria-labelledby="hero-title">
+    <div class="neb-stage">
+      <canvas data-neb-canvas aria-hidden="true"></canvas>
+      <p class="neb-title" data-neb-title>同一个词，<br>换个语境，就是另一个意思。</p>
+      <div data-neb-caps></div>
+      <div class="neb-hero wrap" data-neb-hero>
+        <h1 id="hero-title">每个词，<br>都住在句子里。</h1>
+        <div class="neb-side">
+          <p class="kicker">示例语境 · 托福·综合词汇 · 非官方内容</p>
+          <p>选一个词，做完它的语境题组，立刻看到解析和易混词辨析。</p>
+          <a class="btn" href="#get">打开小程序</a>
+        </div>
+      </div>
+    </div>
+  </section>
+<!--@end-->
+<!--@script-->
+;(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+  const smooth = (t) => t * t * (3 - 2 * t)
+  const section = document.querySelector('[data-neb]')
+  const canvas = section.querySelector('[data-neb-canvas]')
+  const ctx = canvas.getContext('2d')
+  const heroEl = section.querySelector('[data-neb-hero]')
+  const titleEl = section.querySelector('[data-neb-title]')
+  const capsEl = section.querySelector('[data-neb-caps]')
+  const mobile = matchMedia('(max-width: 700px)').matches
+
+  // ---- Tokens from every real example sentence ----
+  const examples = []
+  CTXA_WORDS.forEach((w) => w.senses.forEach((s) => s.examples.forEach((e) => examples.push(e))))
+  const tokensOf = (en) => en.split(' ')
+  let tokens = examples.flatMap((e) => tokensOf(e.en).map((text) => ({ text, target: text.toLowerCase().replace(/[^a-z]/g, '') === e.t.toLowerCase() })))
+  if (mobile) tokens = tokens.filter((_, i) => i % 2 === 0)
+
+  // ---- Three contexts of one word ----
+  const deposit = CTXA_WORDS.find((w) => w.word === 'deposit')
+  const forms = [
+    { n: '01', pos: deposit.senses[0].pos, def: deposit.senses[0].zh, ex: deposit.senses[0].examples[0] },
+    { n: '02', pos: deposit.senses[1].pos, def: deposit.senses[1].zh, ex: deposit.senses[1].examples[1] },
+    { n: '03', pos: deposit.senses[3].pos, def: deposit.senses[3].zh, ex: deposit.senses[3].examples[0] },
+  ]
+  // windows on the section's scroll progress: [gatherStart, holdStart, releaseStart, end]
+  const windows = [[0.1, 0.24, 0.38, 0.46], [0.38, 0.52, 0.64, 0.72], [0.64, 0.78, 1.5, 1.6]]
+  capsEl.innerHTML = forms.map((f) => `<div class="cap-set" style="opacity:0"><div class="head"><span class="n">${f.n}</span><span class="def">${f.def}</span><span class="pos">${f.pos}</span></div><p class="tr">${f.ex.zh}</p><p class="sr" lang="en">${f.ex.en}</p></div>`).join('')
+  const capEls = [...capsEl.children]
+
+  // Particles: nebula home in 3D + per-form slot assignment
+  const parts = tokens.map((t, i) => {
+    const u = Math.random() * Math.PI * 2, v = Math.acos(2 * Math.random() - 1), rr = Math.cbrt(Math.random())
+    return {
+      text: t.text, target: t.target, i,
+      hx: Math.sin(v) * Math.cos(u) * rr, hy: Math.cos(v) * rr * 0.62, hz: Math.sin(v) * Math.sin(u) * rr,
+      ox: 0, oy: 0, vx: 0, vy: 0, form: [null, null, null], seed: Math.random(),
+    }
+  })
+  // The shared 'deposit' particle travels between all three sentences.
+  const shared = parts.find((p) => p.target && /deposit/i.test(p.text)) || parts[0]
+  forms.forEach((f, k) => {
+    const used = new Set([shared])
+    f.words = tokensOf(f.ex.en).map((w) => {
+      const isT = w.toLowerCase().replace(/[^a-z]/g, '') === 'deposit'
+      let p = isT ? shared : parts.find((q) => !used.has(q) && q.text === w && !q.form[k]) || parts.find((q) => !used.has(q) && q !== shared)
+      used.add(p)
+      return { p, w, isT }
+    })
+  })
+
+  // ---- Sprites per word, rebuilt on theme change ----
+  const SPR = 64
+  let sprites = new Map(), dpr = 1, W = 0, H = 0
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim()
+  const sprite = (text, accent) => {
+    const key = text + (accent ? '*' : '')
+    if (sprites.has(key)) return sprites.get(key)
+    const c = document.createElement('canvas'), g = c.getContext('2d')
+    g.font = `${accent ? 900 : 500} ${SPR}px Satoshi`
+    const w = Math.ceil(g.measureText(text).width) + 8
+    c.width = w; c.height = SPR * 1.3
+    g.font = `${accent ? 900 : 500} ${SPR}px Satoshi`
+    g.fillStyle = accent ? css('--accent') : css('--ink')
+    g.textBaseline = 'middle'
+    g.fillText(text, 4, c.height / 2)
+    const s = { c, w, h: c.height }
+    sprites.set(key, s)
+    return s
+  }
+  addEventListener('themechange', () => { sprites = new Map() })
+
+  // ---- Layout of each formation ----
+  let FS = 40
+  const layout = () => {
+    const g = document.createElement('canvas').getContext('2d')
+    FS = clamp(W * 0.034, 24, 52)
+    const maxW = Math.min(1100, W - 2 * clamp(W * 0.04, 16, 64))
+    forms.forEach((f, k) => {
+      g.font = `500 ${FS}px Satoshi`
+      const space = g.measureText(' ').width
+      const lines = [[]]; let lw = 0
+      f.words.forEach((it) => {
+        g.font = `${it.isT ? 900 : 500} ${FS}px Satoshi`
+        it.width = g.measureText(it.w).width
+        if (lw + it.width > maxW && lines.at(-1).length) { lines.push([]); lw = 0 }
+        lines.at(-1).push(it); lw += it.width + space
+      })
+      const lh = FS * 1.32, top = H * 0.48 - (lines.length * lh) / 2
+      lines.forEach((line, li) => {
+        const total = line.reduce((a, it) => a + it.width, 0) + space * (line.length - 1)
+        let cx = W / 2 - total / 2
+        line.forEach((it) => { it.p.form[k] = { x: cx + it.width / 2, y: top + li * lh + lh / 2 }; cx += it.width + space })
+      })
+    })
+  }
+  const resize = () => {
+    dpr = Math.min(2, devicePixelRatio || 1)
+    W = canvas.clientWidth; H = canvas.clientHeight
+    canvas.width = W * dpr; canvas.height = H * dpr
+    layout()
+  }
+
+  // ---- Input ----
+  let mx = -1e4, my = -1e4, pmx = 0, pmy = 0, tiltX = 0, tiltY = 0
+  addEventListener('pointermove', (e) => {
+    const r = canvas.getBoundingClientRect()
+    mx = e.clientX - r.left; my = e.clientY - r.top
+  })
+  canvas.addEventListener('pointerleave', () => { mx = my = -1e4 })
+
+  // ---- Frame ----
+  let rot = 0, running = false, prev = 0
+  const weight = (p, k, prog) => {
+    const [a, b, c, d] = windows[k]
+    const st = reduced ? 0 : (p.i % 23) / 23 * 0.05
+    return smooth(clamp((prog - a - st) / (b - a))) * (1 - smooth(clamp((prog - c - st) / (d - c))))
+  }
+  const draw = (now) => {
+    const dt = Math.min(0.05, (now - prev) / 1000 || 0.016)
+    prev = now
+    const r = section.getBoundingClientRect()
+    const prog = clamp(-r.top / (section.offsetHeight - innerHeight))
+    if (!reduced) rot += dt * 0.06
+    const tk = 1 - Math.exp(-3 * dt)
+    const nx = mx > -1e3 ? mx / W - 0.5 : 0, ny = my > -1e3 ? my / H - 0.5 : 0
+    tiltX += (nx * 0.5 - tiltX) * tk; tiltY += (ny * 0.3 - tiltY) * tk
+    const speed = Math.hypot(mx - pmx, my - pmy) / dt; pmx = mx; pmy = my
+
+    // overlays
+    const heroO = 1 - clamp((prog - 0.03) / 0.07)
+    heroEl.style.opacity = heroO
+    heroEl.style.transform = `translateY(${(1 - heroO) * -30}px)`
+    heroEl.style.visibility = heroO < 0.01 ? 'hidden' : 'visible'
+    let focus = 0
+    const ws = forms.map((_, k) => {
+      const [a, b, c, d] = windows[k]
+      const w = clamp((prog - a) / (b - a)) * (1 - clamp((prog - c) / (d - c)))
+      focus = Math.max(focus, w)
+      capEls[k].style.opacity = smooth(clamp((prog - b + 0.04) / 0.06)) * (1 - clamp((prog - c) / 0.05))
+      return w
+    })
+    titleEl.style.opacity = clamp((prog - 0.06) / 0.06) * (1 - clamp((prog - 0.95) / 0.05))
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    ctx.clearRect(0, 0, W, H)
+    const cx = W / 2, cy = H * 0.45, R = Math.max(W, H) * 0.62
+    const cosr = Math.cos(rot + tiltX), sinr = Math.sin(rot + tiltX), cost = Math.cos(tiltY), sint = Math.sin(tiltY)
+    for (const p of parts) {
+      // nebula position
+      let x = p.hx * cosr + p.hz * sinr, z = -p.hx * sinr + p.hz * cosr, y = p.hy
+      const y2 = y * cost - z * sint; z = y * sint + z * cost; y = y2
+      const persp = 1.6 / (1.6 + z)
+      let sx = cx + x * R * persp, sy = cy + y * R * persp
+      let size = FS * 0.42 * persp, alpha = clamp(0.1 + (1 - (z + 1) / 2) * 0.5)
+      // stir: push away from a fast-moving pointer
+      if (!reduced) {
+        // the pointer clears a hole and swirls what it touches; a spring brings words home
+        const dx = sx + p.ox - mx, dy = sy + p.oy - my, d2 = dx * dx + dy * dy, rad = 160
+        if (d2 < rad * rad) {
+          const d = Math.sqrt(d2) || 1, acc = (1 - d / rad) * (2600 + Math.min(speed, 3000) * 2)
+          p.vx += ((dx / d) - (dy / d) * 0.6) * acc * dt
+          p.vy += ((dy / d) + (dx / d) * 0.6) * acc * dt
+        }
+        p.vx += -p.ox * 18 * dt; p.vy += -p.oy * 18 * dt
+        const damp = Math.exp(-5 * dt)
+        p.vx *= damp; p.vy *= damp
+        p.ox += p.vx * dt; p.oy += p.vy * dt
+      }
+      sx += p.ox; sy += p.oy
+      // formations
+      let wsum = 0, fx = 0, fy = 0
+      p.form.forEach((f, k) => {
+        if (!f) return
+        const w = weight(p, k, prog)
+        if (w > 0) { wsum += w; fx += f.x * w; fy += f.y * w }
+      })
+      let accent = false
+      if (wsum > 0) {
+        const w = Math.min(1, wsum)
+        sx = sx * (1 - w) + (fx / wsum) * w
+        sy = sy * (1 - w) + (fy / wsum) * w
+        size = size * (1 - w) + FS * w
+        alpha = alpha * (1 - w) + 1 * w
+        accent = p === shared && w > 0.5
+      } else {
+        alpha *= 1 - focus * 0.82
+      }
+      if (alpha < 0.02) continue
+      const s = sprite(p.text, accent)
+      const scale = size / SPR, dw = s.w * scale, dh = s.h * scale
+      ctx.globalAlpha = alpha
+      ctx.drawImage(s.c, sx - dw / 2, sy - dh / 2, dw, dh)
+    }
+    ctx.globalAlpha = 1
+    if (running) requestAnimationFrame(draw)
+  }
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && !running) { running = true; prev = performance.now(); requestAnimationFrame(draw) }
+    else if (!e.isIntersecting) running = false
+  }).observe(section)
+  addEventListener('resize', resize)
+  document.fonts.ready.then(() => { sprites = new Map(); resize() })
+  resize()
+})()
+<!--@end-->

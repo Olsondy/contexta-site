@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edition Loom｜Content Operations Studio</title>
+<meta name="description" content="Edition Loom 是 Contexta 的内容运营工作台：助手按确认的方案起草词条与语境题，人工审定后按词本发布。">
+<script>
+try {
+  const saved = localStorage.getItem('ctxa-theme')
+  document.documentElement.dataset.theme = saved || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+} catch {}
+</script>
+<link rel="stylesheet" href="shared/fonts.css">
+<link rel="stylesheet" href="shared/page.css">
+<link rel="stylesheet" href="shared/studio-kit.css">
+<style>
+/* Edition Loom keeps the site shell but takes its own thread colour. */
+:root, [data-theme="dark"] { --accent: #9a90ba; --on-accent: #1c1f1c; --pencil: #8f968d; --paper: #252825; }
+[data-theme="light"] { --accent: #584e78; --on-accent: #ffffff; --pencil: #8f948e; --paper: #fbfcfa; }
+.brand .mark { color: var(--ink); }
+.brand .mark .thread { stroke: var(--accent); }
+.claim { position: absolute; left: 0; right: 0; bottom: clamp(28px, 5vh, 56px); display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px 48px; pointer-events: none; }
+.claim > * { pointer-events: auto; }
+.claim h1 { font: 700 clamp(38px, 6.2vw, 104px)/1.2 var(--cn); letter-spacing: .01em; }
+.claim h1 span { display: block; white-space: nowrap; }
+.claim h1 span + span { color: var(--accent); }
+.claim-side { max-width: 21em; display: grid; gap: 22px; justify-items: start; padding-bottom: .6em; }
+.claim-side p { color: var(--ink-2); }
+.sample { font: 500 12px/1.4 var(--cn); color: var(--ink-3); }
+
+/* Who does what */
+.bound { padding-block: clamp(96px, 14vw, 200px); border-top: 1px solid var(--line); }
+.bound h2 { font: 700 clamp(40px, 5.6vw, 92px)/1.2 var(--cn); }
+.bound h2 em { font-style: normal; color: var(--accent); }
+.sides { margin-top: clamp(48px, 7vw, 104px); display: grid; grid-template-columns: 1fr 72px 1fr; }
+.side h3 { font: 900 12px/1 var(--en); letter-spacing: .22em; color: var(--ink-3); text-transform: uppercase; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.side ul { list-style: none; }
+.side li { font: 700 clamp(20px, 2.2vw, 34px)/1.35 var(--cn); padding: clamp(14px, 1.8vw, 24px) 0; border-bottom: 1px solid var(--line); }
+.side.agent li { color: var(--ink-2); }
+.side.agent li.no { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--bad); text-decoration-thickness: 2px; }
+.seam { position: relative; color: var(--accent); }
+.seam svg { position: absolute; left: 50%; top: 0; height: 100%; width: 40px; translate: -50% 0; overflow: visible; }
+
+/* Enter */
+.enter { padding-block: 0 40px; }
+.enter h2 { font: 700 clamp(48px, 7vw, 116px)/1.15 var(--cn); }
+
+@media (max-width: 860px) {
+  .claim { grid-template-columns: 1fr; }
+  .claim-side { padding-bottom: 0; }
+  .sides { grid-template-columns: 1fr; gap: 40px; }
+  .seam { display: none; }
+}
+/* ---------- F · 分屏 ---------- */
+.f-hero { position: relative; min-height: 100svh; display: grid; grid-template-columns: 1fr 1fr; }
+.f-half { position: relative; display: grid; align-content: center; justify-items: center; gap: 18px; padding: 120px var(--gutter) 34svh; }
+.f-half.ai { background: var(--ground-2); }
+.f-half .lab { font: 900 12px/1 var(--en); letter-spacing: .22em; color: var(--ink-3); text-transform: uppercase; }
+.f-half .big-av { width: clamp(140px, 16vw, 240px); height: clamp(140px, 16vw, 240px); color: var(--accent); }
+.f-half .now { font: 500 15px/1.4 var(--cn); color: var(--ink-2); min-height: 1.4em; }
+.f-half .now b { color: var(--ink); font-weight: 700; }
+.f-verbs { display: grid; gap: 10px; justify-items: center; }
+.f-verbs span { font: 700 clamp(28px, 3.4vw, 56px)/1.15 var(--cn); color: var(--ink-3); transition: color .4s; }
+.f-verbs span.on { color: var(--ink); }
+.f-verbs span.on.bad { color: var(--bad); }
+.f-seam { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: linear-gradient(var(--accent), var(--accent)) 0 0 / 2px var(--seam, 0%) no-repeat, var(--line); }
+.f-claim { position: absolute; left: var(--side); right: var(--side); bottom: clamp(28px, 5vh, 56px); display: grid; grid-template-columns: 1fr auto; gap: 24px 48px; align-items: end; pointer-events: none; }
+.f-claim > * { pointer-events: auto; }
+.f-claim h1 { font: 700 clamp(44px, 7vw, 120px)/1.15 var(--cn); }
+.f-claim h1 em { font-style: normal; color: var(--accent); }
+.f-claim .side { max-width: 22em; display: grid; gap: 18px; justify-items: start; }
+.f-claim .side p { color: var(--ink-2); }
+
+.flow { position: relative; border-top: 1px solid var(--line); }
+.flow::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--line); }
+.flow-head { display: grid; grid-template-columns: 1fr 1fr; position: sticky; top: 68px; z-index: 3; background: color-mix(in srgb, var(--ground) 90%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.flow-head p { padding: 14px var(--gutter); font: 900 12px/1 var(--en); letter-spacing: .22em; color: var(--ink-3); text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
+.flow-head p svg { width: 22px; height: 22px; color: var(--accent); }
+.flow-head p + p { justify-content: flex-start; }
+.stp { display: grid; grid-template-columns: 1fr 1fr; position: relative; }
+.stp > div { padding: clamp(40px, 6vw, 88px) clamp(20px, 4vw, 64px); display: grid; gap: 14px; align-content: start; opacity: .25; transform: translateY(16px); transition: opacity .6s, transform .6s var(--ease-out); }
+.stp.in > div { opacity: 1; transform: none; }
+.stp > div:first-child { background: color-mix(in srgb, var(--ground-2) 60%, transparent); }
+.stp .n { font: 900 12px/1 var(--en); letter-spacing: .18em; color: var(--accent); }
+.stp h3 { font: 700 clamp(24px, 2.6vw, 40px)/1.3 var(--cn); }
+.stp .note { color: var(--ink-2); max-width: 26em; }
+.stp .dot { position: absolute; left: 50%; top: clamp(48px, 6.6vw, 96px); width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%; background: var(--ground); border: 2px solid var(--line); z-index: 2; transition: background .4s, border-color .4s; }
+.stp.in .dot { background: var(--accent); border-color: var(--accent); }
+.mine { justify-self: start; }
+.struck { font: 700 clamp(22px, 2.2vw, 32px)/1.3 var(--cn); color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--bad); text-decoration-thickness: 2px; }
+
+@media (max-width: 860px) {
+  .f-hero { grid-template-columns: 1fr 1fr; }
+  .f-half { padding: 96px 12px 46svh; }
+  .f-verbs span { font-size: 22px; }
+  .f-claim { grid-template-columns: 1fr; }
+  .flow::before, .stp .dot { display: none; }
+  .flow-head { display: none; }
+  .stp { grid-template-columns: 1fr; }
+  .stp > div:first-child::before { content: "助手"; font: 900 11px/1 var(--en); letter-spacing: .2em; color: var(--ink-3); }
+  .stp > div:last-child::before { content: "你"; font: 900 11px/1 var(--en); letter-spacing: .2em; color: var(--ink-3); }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Graphite: a slight wobble and grain for pencil drafts. -->
+  <filter id="pencil" x="-2%" y="-10%" width="104%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
+</svg>
+<header class="top" data-top>
+  <div class="wrap">
+    <a class="brand" href="#" aria-label="Edition Loom">
+      <svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="thread" d="M65 18C52 27 52 37 65 45C78 53 78 63 65 82" stroke-width="6"/><path d="M68 24H31C26 24 23 27 23 32V68C23 73 26 76 31 76H68M23 50H61" stroke="currentColor" stroke-width="8"/><path class="thread" d="M65 18C60 22 57 26 58 30M71 49C76 55 76 62 71 69" stroke-width="6"/></g></svg>
+      Edition Loom
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a class="hide-sm" href="#review">审核</a>
+      <a class="hide-sm" href="/">Contexta</a>
+      <button type="button" class="theme" data-theme-toggle aria-label="切换深浅色">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <a class="go" href="https://admin.mycontexta.com/dashboard">进入管理端</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="f-hero" aria-labelledby="hero-title">
+    <div class="f-half ai">
+      <p class="lab">Assistant</p>
+      <svg class="big-av" data-hero-av></svg>
+      <p class="now" data-now aria-live="polite"></p>
+    </div>
+    <div class="f-half you">
+      <p class="lab">You</p>
+      <div class="f-verbs" data-verbs aria-hidden="true"><span>确认方案</span><span>批准</span><span class="bad">退回</span><span>发布</span></div>
+    </div>
+    <i class="f-seam" data-seam aria-hidden="true"></i>
+    <div class="f-claim">
+      <h1 id="hero-title">助手负责<em>写</em>，<br>你负责<em>定</em>。</h1>
+      <div class="side">
+        <p>Edition Loom 是 Contexta 的内容工作台。内容助手问清要求、出方案、成批起草；确认、审核和发布，只能由你来做。</p>
+        <a class="btn" href="#flow">往下看一遍</a>
+        <p class="sample">示例 · 托福·综合词汇 · 非官方内容</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="flow" id="flow" aria-label="一条需求的流程">
+    <div class="flow-head" aria-hidden="true"><p><svg data-head-av></svg>助手</p><p>你</p></div>
+
+    <div class="stp" data-step="1"><i class="dot"></i>
+      <div><p class="n">01</p><h3>等你开口</h3><p class="note">不用填表。用平常的话说你要什么内容。</p></div>
+      <div><p class="n">01</p><h3>说需求</h3><div class="msg you mine"><p data-req></p></div></div>
+    </div>
+
+    <div class="stp" data-step="2"><i class="dot"></i>
+      <div><p class="n">02</p><h3>先查，再问</h3><p class="tool"><i></i><b>查询词本</b> 托福·综合词汇 · 用途 托福 · 主题 校园生活</p>
+        <div class="kcard"><div class="kh"><b>训练形式</b><small>1 / 1</small></div><p class="q"><em>托福 ·</em>每个词出几道语境题？</p><p class="done-note" data-ans>等你回答</p></div></div>
+      <div><p class="n">02</p><h3>回答它的问题</h3><div class="chips" data-pick><button type="button" class="chip">3 道</button><button type="button" class="chip">5 道</button></div><p class="note">建议只是建议，你选定的才算数。</p></div>
+    </div>
+
+    <div class="stp" data-step="3"><i class="dot"></i>
+      <div><p class="n">03</p><h3>出一份方案</h3>
+        <div class="kcard"><div class="kh"><b>内容方案</b><small data-prop-state>待确认</small></div><dl class="rows"><div><dt>词本去向</dt><dd>托福·综合词汇（已有）</dd></div><div><dt>主题</dt><dd>校园生活</dd></div><div><dt>词条</dt><dd lang="en">tend · vary · range · settle · attract · deposit · measure · establish</dd></div><div><dt>每个词</dt><dd data-prop-q>词卡 · 1 篇短阅读 · 3 道语境题 · 逐项解析</dd></div></dl></div></div>
+      <div><p class="n">03</p><h3>确认了才开工</h3><button type="button" class="kbtn" data-confirm>确认方案</button><p class="note">确认之前，不会建任何词条、词本或任务。</p></div>
+    </div>
+
+    <div class="stp" data-step="4"><i class="dot"></i>
+      <div><p class="n">04</p><h3>后台成批起草</h3>
+        <div class="kcard batch"><div class="kh"><b>后台起草</b><small data-bn>等待确认</small></div><div class="bar"><i data-bar></i></div><div class="ws" data-ws></div><p class="done-note">起草结果都是草稿，不会自己生效。</p></div></div>
+      <div><p class="n">04</p><h3>去忙别的</h3><p class="note">不用守着。草稿送审后，会排进审核队列。</p></div>
+    </div>
+
+    <div class="stp" id="review" data-step="5"><i class="dot"></i>
+      <div><p class="n">05</p><h3>交上草稿</h3><div data-sheet></div></div>
+      <div><p class="n">05</p><h3>逐条审核</h3>
+        <div class="chips" data-acts><button type="button" class="kbtn" data-approve>批准</button><button type="button" class="kbtn bad" data-back>退回草稿</button></div>
+        <div class="reason" data-reason hidden style="padding:0"><textarea maxlength="200" aria-label="退回原因">阅读里押金由谁退还没写清楚，补上主语。</textarea><small>退回原因必填，会写进审计记录。</small><button type="button" class="kbtn bad fill" data-confirm-back>确认退回</button></div>
+        <p class="note" data-review-note>词卡、阅读、题目、解析一起看。</p></div>
+    </div>
+
+    <div class="stp" data-step="6"><i class="dot"></i>
+      <div><p class="n">06</p><h3>它不能发布</h3><p class="struck">批准 · 发布 · 改历史</p><p class="note">这几件事不在助手的权限里。</p></div>
+      <div><p class="n">06</p><h3>按词本发布</h3><button type="button" class="kbtn" data-publish>发布到 托福·综合词汇</button><p class="note" data-pub-note>准备好多少，就发布多少；已发布的不再改，要回退就重新启用旧版。</p></div>
+    </div>
+  </section>
+
+  <section class="bound wrap" aria-labelledby="bound-title">
+    <p class="kicker">Who does what</p>
+    <h2 id="bound-title">助手负责<em>多</em>，<br>你负责<em>对</em>。</h2>
+    <div class="sides">
+      <div class="side agent">
+        <h3>助手</h3>
+        <ul><li>查词本、内容统计和任务</li><li>问清要求，推荐选词</li><li>出方案，等你确认</li><li>后台成批起草，只交草稿</li><li class="no">批准、发布、改历史</li></ul>
+      </div>
+      <div class="seam" aria-hidden="true"><svg viewBox="0 0 40 400" preserveAspectRatio="none"><path d="M20 0C4 50 4 100 20 150C36 200 36 250 20 300C4 350 12 380 20 400" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
+      <div class="side human">
+        <h3>你</h3>
+        <ul><li>说需求，确认方案</li><li>逐条审核，批准或退回</li><li>退回写明原因</li><li>按词本发布，需要时启用旧版</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="enter wrap" aria-labelledby="enter-title">
+    <h2 id="enter-title">给做内容的人。</h2>
+    <div class="entry">
+      <div>
+        <p class="name"><small>Team only</small>Edition Loom 管理端</p>
+        <a class="btn" href="https://admin.mycontexta.com/dashboard">进入管理端</a>
+      </div>
+      <div>
+        <p class="name"><small>For learners</small>想练单词？</p>
+        <a class="btn line" href="/">了解 Contexta</a>
+      </div>
+    </div>
+    <footer class="foot">
+      <a class="brand" href="#"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="thread" d="M65 18C52 27 52 37 65 45C78 53 78 63 65 82" stroke-width="6"/><path d="M68 24H31C26 24 23 27 23 32V68C23 73 26 76 31 76H68M23 50H61" stroke="currentColor" stroke-width="8"/><path class="thread" d="M65 18C60 22 57 26 58 30M71 49C76 55 76 62 71 69" stroke-width="6"/></g></svg>Edition Loom</a>
+      <nav aria-label="页脚"><a href="/">Contexta</a><span>© 2026 Contexta</span><a href="https://beian.miit.gov.cn/">粤ICP备2026122136号</a></nav>
+    </footer>
+  </section>
+</main>
+
+<script src="shared/words.js"></script>
+<script src="shared/page.js"></script>
+<script src="shared/avatar.js"></script>
+<script src="shared/studio-kit.js"></script>
+<script src="shared/studio-kit2.js"></script>
+<script>
+;(() => {
+  const K = CTXA_STUDIO
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+  // Hero: the assistant cycles through what it actually does; your verbs light up in turn.
+  const heroAv = CTXA_AVATAR.mount(document.querySelector('[data-hero-av]'), { state: 'idle', follow: true })
+  CTXA_AVATAR.mount(document.querySelector('[data-head-av]'), { state: 'idle' })
+  const now = document.querySelector('[data-now]')
+  const verbs = [...document.querySelectorAll('[data-verbs] span')]
+  const seam = document.querySelector('[data-seam]')
+  const beats = [
+    ['understanding', '<b>理解需求</b>：校园生活 · 8 个词', -1],
+    ['acting', '<b>查询词本</b>：托福·综合词汇', -1],
+    ['input', '<b>等你回答</b>：每个词出几道题？', -1],
+    ['confirmation', '<b>方案已拟好</b>，等你确认', 0],
+    ['acting', '<b>后台起草</b>：deposit 5 / 8', -1],
+    ['completed', '<b>草稿已送审</b>，等你审核', 1],
+    ['idle', '<b>有一份被退回</b>，带着说明重写', 2],
+    ['completed', '<b>审核通过的</b>，等你发布', 3],
+  ]
+  let bi = 0
+  const beat = () => {
+    const [st, text, v] = beats[bi % beats.length]
+    heroAv.set(st); now.innerHTML = text
+    verbs.forEach((s, i) => s.classList.toggle('on', i === v))
+    seam.style.setProperty('--seam', `${((bi % beats.length) + 1) / beats.length * 100}%`)
+    bi++
+  }
+  beat(); if (!reduced) setInterval(beat, 2200)
+
+  // Flow: steps reveal on scroll; your actions on the right drive the assistant's side.
+  const steps = [...document.querySelectorAll('.stp')]
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add('in')), { threshold: 0.35 })
+  steps.forEach((s) => io.observe(s))
+  document.querySelector('[data-req]').textContent = K.REQUEST
+
+  const ans = document.querySelector('[data-ans]')
+  const propQ = document.querySelector('[data-prop-q]')
+  document.querySelector('[data-pick]').addEventListener('click', (e) => {
+    const c = e.target.closest('.chip'); if (!c) return
+    e.currentTarget.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === c)))
+    ans.textContent = `已回答：${c.textContent}`
+    propQ.textContent = `词卡 · 1 篇短阅读 · ${c.textContent}语境题 · 逐项解析`
+  })
+
+  const ws = document.querySelector('[data-ws]')
+  ws.innerHTML = K.WORDS.map((w) => `<span lang="en">${w}</span>`).join('')
+  const bn = document.querySelector('[data-bn]'), bar = document.querySelector('[data-bar]')
+  const confirm = document.querySelector('[data-confirm]')
+  confirm.addEventListener('click', () => {
+    confirm.disabled = true; confirm.textContent = '已确认'
+    document.querySelector('[data-prop-state]').textContent = '已确认'
+    const spans = [...ws.children]; let k = 0
+    const t = setInterval(() => {
+      spans[k++].classList.add('ok'); bn.textContent = `${k} / ${spans.length}`; bar.style.width = `${(k / spans.length) * 100}%`
+      if (k >= spans.length) { clearInterval(t); bn.textContent = '8 份草稿已送审' }
+    }, 320)
+  })
+
+  // Review: one sheet, approve or send back with a reason, then a second draft.
+  const sheet = document.querySelector('[data-sheet]')
+  const acts = document.querySelector('[data-acts]')
+  const reason = document.querySelector('[data-reason]')
+  const rnote = document.querySelector('[data-review-note]')
+  let version = 1, approved = false
+  const show = (status, changed = false) => {
+    sheet.innerHTML = `<div class="sheet">${K.draft('deposit', { version, status, changed })}</div>`
+    K.miniAvatars(sheet)
+  }
+  show('wait')
+  acts.addEventListener('click', (e) => {
+    if (e.target.closest('[data-approve]')) { approved = true; show('ok', version > 1); acts.hidden = true; rnote.innerHTML = `<span class="stampx">已批准 v${version}</span>`; return }
+    if (e.target.closest('[data-back]')) { acts.hidden = true; reason.hidden = false }
+  })
+  reason.querySelector('[data-confirm-back]').addEventListener('click', () => {
+    const r = reason.querySelector('textarea').value.trim(); if (!r) return reason.querySelector('textarea').focus()
+    reason.hidden = true; show('back'); rnote.innerHTML = `已退回：${K.esc(r)}<br>助手带着这条说明重新起草…`
+    setTimeout(() => { version = 2; show('wait', true); acts.hidden = false; rnote.textContent = '第二稿到了，改动处已标出。' }, 1600)
+  })
+
+  const pub = document.querySelector('[data-publish]')
+  pub.addEventListener('click', () => {
+    const note = document.querySelector('[data-pub-note]')
+    if (!approved) { note.textContent = '还没有批准的内容。先在上一步批准，再发布。'; return }
+    pub.disabled = true; pub.textContent = '第 2 版已生效'
+    note.textContent = '已发布的不再改动；要回退，就重新启用第 1 版。'
+  })
+})()
+</script>
+</body>
+</html>

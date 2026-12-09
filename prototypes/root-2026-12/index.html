@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>根域名视觉方向</title>
+<link rel="stylesheet" href="shared/fonts.css">
+<style>
+:root { --bg: #e7e6e1; --card: #fbfaf6; --ink: #1d1f1d; --ink-2: #5b5f59; --line: #cfcdc5; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--ink); font: 400 15px/1.6 "Tsanger YuYang", "PingFang SC", sans-serif; }
+header { max-width: 1520px; margin: 0 auto; padding: 28px 24px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+h1 { font-size: 24px; }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.tabs button { font: 700 14px/1 inherit; font-family: inherit; padding: 11px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.dir { max-width: 1520px; margin: 0 auto; padding: 20px 24px 48px; }
+.head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.head h2 { font-size: 20px; }
+.head h2 small { font: 900 12px/1 "Satoshi", sans-serif; letter-spacing: .18em; color: var(--ink-2); margin-right: 10px; }
+.head p { color: var(--ink-2); }
+.head a { font-weight: 700; color: var(--card); background: var(--ink); text-decoration: none; padding: 11px 16px; border-radius: 12px; }
+.frames { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 16px; align-items: start; }
+.fw { position: relative; border-radius: 14px; overflow: hidden; box-shadow: 0 20px 50px -20px rgba(0,0,0,.35); background: #fff; }
+.fw.d { aspect-ratio: 1440 / 900; }
+.fw.m { aspect-ratio: 390 / 844; }
+.fw iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; }
+.fw.d iframe { width: 1440px; height: 900px; }
+.fw.m iframe { width: 390px; height: 844px; }
+@media (max-width: 900px) { .frames { grid-template-columns: 1fr; } .fw.d { display: none; } .fw.m { max-width: 320px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>根域名视觉方向</h1>
+  <div class="tabs" role="tablist" aria-label="方向">
+    <button role="tab" aria-selected="true" data-tab="d">D 语境透镜</button>
+    <button role="tab" aria-selected="false" data-tab="e">E 词语星云</button>
+    <button role="tab" aria-selected="false" data-tab="f">F 实体词卡</button>
+    <button role="tab" aria-selected="false" data-tab="sh">Studio H 导览</button>
+    <button role="tab" aria-selected="false" data-tab="si">Studio I 讲解</button>
+    <button role="tab" aria-selected="false" data-tab="sf">Studio F 分屏（备选）</button>
+    <button role="tab" aria-selected="false" data-tab="a">A</button>
+    <button role="tab" aria-selected="false" data-tab="b">B</button>
+    <button role="tab" aria-selected="false" data-tab="c">C</button>
+  </div>
+</header>
+
+<section class="dir" data-panel="d">
+  <div class="head">
+    <div><h2><small>D · LENS</small>语境透镜</h2><p>鼠标是一枚透镜（手机上拖动镜片或轻点），扫到哪句，哪句变清晰并浮出中文。滚动时 deposit 连换四个语境；练习步骤旁是可拖可翻的真实词卡。</p></div>
+    <a href="d-lens.html" target="_blank">打开整页 ↗</a>
+  </div>
+  <div class="frames"><div class="fw d"><iframe src="d-lens.html" title="D 桌面"></iframe></div><div class="fw m"><iframe src="d-lens.html" title="D 手机"></iframe></div></div>
+</section>
+
+<section class="dir" data-panel="e" hidden>
+  <div class="head">
+    <div><h2><small>E · NEBULA</small>词语星云</h2><p>46 句真实例句拆成单词粒子，鼠标会搅动星云。滚动时粒子聚成句子，同一个 deposit 在三句话之间穿行。</p></div>
+    <a href="e-nebula.html" target="_blank">打开整页 ↗</a>
+  </div>
+  <div class="frames"><div class="fw d"><iframe src="e-nebula.html" title="E 桌面"></iframe></div><div class="fw m"><iframe src="e-nebula.html" title="E 手机"></iframe></div></div>
+</section>
+
+<section class="dir" data-panel="f" hidden>
+  <div class="head">
+    <div><h2><small>F · CARDS</small>实体词卡</h2><p>一叠真实词卡，拖走换词、轻点翻面，带惯性和回弹。滚动时四张 deposit 卡发到桌上依次翻开。</p></div>
+    <a href="f-cards.html" target="_blank">打开整页 ↗</a>
+  </div>
+  <div class="frames"><div class="fw d"><iframe src="f-cards.html" title="F 桌面"></iframe></div><div class="fw m"><iframe src="f-cards.html" title="F 手机"></iframe></div></div>
+</section>
+
+<section class="dir" data-panel="sh" hidden>
+  <div class="head">
+    <div><h2><small>STUDIO H · TOUR</small>工作台导览</h2><p>首屏是完整工作区（方案会话 · 对话 · 方案与批次面板），下面一行流程总览。往下 8 个编号功能，每个都有说明和能动手的产品片段：澄清（五组问题、翻页作答）、方案确认（新登记标记）、助手查询（三个问题可点）、词条五部分、后台批次（失败重试、带说明重新生成）、审核台、发布与回滚（只能勾已批准的）、审计记录（实时记下你在页面上的操作）。</p></div>
+    <a href="studio-h-tour.html" target="_blank">打开整页 ↗</a>
+  </div>
+  <div class="frames"><div class="fw d"><iframe src="studio-h-tour.html" title="工作台导览 桌面" loading="lazy"></iframe></div><div class="fw m"><iframe src="studio-h-tour.html" title="工作台导览 手机" loading="lazy"></iframe></div></div>
+</section>
+
+<section class="dir" data-panel="si" hidden>
+  <div class="head">
+    <div><h2><small>STUDIO I · STORY</small>滚动讲解</h2><p>首屏标题 + 9 章目录。左边 9 章说明文字，右边一块固定的工作台屏幕，滚到哪章换成哪章的界面：说需求（打字）、先查数据、问清要求、确认方案、后台起草、审核、退回重写（第二稿高亮）、发布与回滚、审计记录。之后是助手查询与词条五部分两段。</p></div>
+    <a href="studio-i-story.html" target="_blank">打开整页 ↗</a>
+  </div>
+  <div class="frames"><div class="fw d"><iframe src="studio-i-story.html" title="滚动讲解 桌面" loading="lazy"></iframe></div><div class="fw m"><iframe src="studio-i-story.html" title="滚动讲解 手机" loading="lazy"></iframe></div></div>
+</section>
+
+<section class="dir" data-panel="sf" hidden>
+  <div class="head">
+    <div><h2><small>STUDIO F · SPLIT（备选）</small>分屏</h2><p>左边助手、右边你。首屏助手头像随流程变换状态，右边依次亮起「确认方案 / 批准 / 退回 / 发布」。往下六步：说需求、回答澄清、确认方案、后台起草、审核（批准或退回重写）、发布；右栏按钮都能点。</p></div>
+    <a href="studio-f-split.html" target="_blank">打开整页 ↗</a>
+  </div>
+  <div class="frames"><div class="fw d"><iframe src="studio-f-split.html" title="分屏 桌面" loading="lazy"></iframe></div><div class="fw m"><iframe src="studio-f-split.html" title="分屏 手机" loading="lazy"></iframe></div></div>
+</section>
+
+<section class="dir" data-panel="a" hidden>
+  <div class="head">
+    <div><h2><small>A · MARKER</small>马克笔海报</h2><p>浅色纸张 + 巨型英文字。滚动时一个词把整句话“长”出来，马克笔划过。</p></div>
+    <a href="a-marker.html" target="_blank">打开整页 ↗</a>
+  </div>
+  <div class="frames"><div class="fw d"><iframe src="a-marker.html" title="A 桌面"></iframe></div><div class="fw m"><iframe src="a-marker.html" title="A 手机"></iframe></div></div>
+</section>
+
+<section class="dir" data-panel="b" hidden>
+  <div class="head">
+    <div><h2><small>B · STAGE</small>夜场舞台</h2><p>深色电影感 + 黄铜金。首屏手机直接播宣传片，往下滚动词卡随步骤变化。</p></div>
+    <a href="b-stage.html" target="_blank">打开整页 ↗</a>
+  </div>
+  <div class="frames"><div class="fw d"><iframe src="b-stage.html" title="B 桌面"></iframe></div><div class="fw m"><iframe src="b-stage.html" title="B 手机"></iframe></div></div>
+</section>
+
+<section class="dir" data-panel="c" hidden>
+  <div class="head">
+    <div><h2><small>C · STICKER</small>伙伴贴纸</h2><p>粗描边贴纸 + 色块，沿用伙伴和词本封面的画风。伙伴眼睛跟着鼠标，答对会举手。</p></div>
+    <a href="c-sticker.html" target="_blank">打开整页 ↗</a>
+  </div>
+  <div class="frames"><div class="fw d"><iframe src="c-sticker.html" title="C 桌面"></iframe></div><div class="fw m"><iframe src="c-sticker.html" title="C 手机"></iframe></div></div>
+</section>
+
+<script>
+const fit = () => document.querySelectorAll('.fw').forEach((w) => {
+  const f = w.querySelector('iframe')
+  f.style.transform = `scale(${w.clientWidth / (w.classList.contains('d') ? 1440 : 390)})`
+})
+const tabs = [...document.querySelectorAll('[data-tab]')]
+tabs.forEach((t) => t.addEventListener('click', () => {
+  tabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)))
+  document.querySelectorAll('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== t.dataset.tab))
+  fit()
+}))
+addEventListener('resize', fit)
+fit()
+</script>
+</body>
+</html>

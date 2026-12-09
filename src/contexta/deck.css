@@ -1,0 +1,132 @@
+/* Word-card deck shared by the loop section. */
+.deck {
+  position: relative;
+  height: min(78vh, 640px);
+  perspective: 1400px;
+  touch-action: pan-y;
+  --cw: clamp(230px, 24vw, 340px);
+}
+.deck .card {
+  touch-action: none;
+  cursor: grab;
+}
+.deck .card:active {
+  cursor: grabbing;
+}
+.deck-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  translate: -50% 0;
+  font: 500 13px / 1 var(--cn);
+  color: var(--ink-3);
+  display: flex;
+  gap: 14px;
+  white-space: nowrap;
+}
+.deck-hint b {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+.card {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: var(--cw);
+  aspect-ratio: 5 / 7;
+  margin: calc(var(--cw) * -0.7) 0 0 calc(var(--cw) * -0.5);
+  transform-style: preserve-3d;
+  will-change: transform;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.card .face {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: var(--ground-2);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent) inset,
+    0 30px 60px -30px rgba(0, 0, 0, 0.55);
+  padding: clamp(18px, 2vw, 26px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+[data-theme="light"] .card .face {
+  background: #fbfcfa;
+  box-shadow: 0 30px 60px -34px rgba(30, 34, 30, 0.4);
+}
+.card .face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    60% 50% at var(--gx, 50%) var(--gy, 30%),
+    color-mix(in srgb, var(--ink) 10%, transparent),
+    transparent 70%
+  );
+  pointer-events: none;
+  opacity: var(--glow, 0);
+  transition: opacity 0.3s;
+}
+.card .back {
+  transform: rotateY(180deg);
+}
+.card .meta {
+  display: flex;
+  justify-content: space-between;
+  font: 700 11px / 1 var(--en);
+  letter-spacing: 0.14em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+}
+.card .word {
+  margin: auto 0;
+  font: 900 clamp(36px, 3.6vw, 54px) / 1 var(--en);
+  letter-spacing: -0.035em;
+}
+.card .poses {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  font: 500 13px / 1 var(--cn);
+  color: var(--ink-2);
+}
+.card .poses span {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 9px;
+}
+.card .def {
+  font: 700 clamp(18px, 1.6vw, 23px) / 1.4 var(--cn);
+  margin-top: 18px;
+}
+.card .def b {
+  font: 700 14px var(--en);
+  color: var(--accent);
+  margin-right: 8px;
+}
+.card .en {
+  margin-top: auto;
+  font: 500 clamp(15px, 1.25vw, 18px) / 1.45 var(--en);
+}
+.card .en .t {
+  color: var(--accent);
+  font-weight: 900;
+}
+.card .cn {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+@media (max-width: 860px) {
+  .deck {
+    height: 64vh;
+    --cw: min(66vw, 300px);
+  }
+}

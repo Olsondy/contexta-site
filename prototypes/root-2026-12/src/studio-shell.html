@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edition Loom｜Content Operations Studio</title>
+<meta name="description" content="Edition Loom 是 Contexta 的内容运营工作台：助手按确认的方案起草词条与语境题，人工审定后按词本发布。">
+<script>
+try {
+  const saved = localStorage.getItem('ctxa-theme')
+  document.documentElement.dataset.theme = saved || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+} catch {}
+</script>
+<link rel="stylesheet" href="shared/fonts.css">
+<link rel="stylesheet" href="shared/page.css">
+<link rel="stylesheet" href="shared/studio-kit.css">
+<style>
+/* Edition Loom keeps the site shell but takes its own thread colour. */
+:root, [data-theme="dark"] { --accent: #9a90ba; --on-accent: #1c1f1c; --pencil: #8f968d; --paper: #252825; }
+[data-theme="light"] { --accent: #584e78; --on-accent: #ffffff; --pencil: #8f948e; --paper: #fbfcfa; }
+.brand .mark { color: var(--ink); }
+.brand .mark .thread { stroke: var(--accent); }
+.claim { position: absolute; left: 0; right: 0; bottom: clamp(28px, 5vh, 56px); display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px 48px; pointer-events: none; }
+.claim > * { pointer-events: auto; }
+.claim h1 { font: 700 clamp(38px, 6.2vw, 104px)/1.2 var(--cn); letter-spacing: .01em; }
+.claim h1 span { display: block; white-space: nowrap; }
+.claim h1 span + span { color: var(--accent); }
+.claim-side { max-width: 21em; display: grid; gap: 22px; justify-items: start; padding-bottom: .6em; }
+.claim-side p { color: var(--ink-2); }
+.sample { font: 500 12px/1.4 var(--cn); color: var(--ink-3); }
+
+/* Who does what */
+.bound { padding-block: clamp(96px, 14vw, 200px); border-top: 1px solid var(--line); }
+.bound h2 { font: 700 clamp(40px, 5.6vw, 92px)/1.2 var(--cn); }
+.bound h2 em { font-style: normal; color: var(--accent); }
+.sides { margin-top: clamp(48px, 7vw, 104px); display: grid; grid-template-columns: 1fr 72px 1fr; }
+.side h3 { font: 900 12px/1 var(--en); letter-spacing: .22em; color: var(--ink-3); text-transform: uppercase; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.side ul { list-style: none; }
+.side li { font: 700 clamp(20px, 2.2vw, 34px)/1.35 var(--cn); padding: clamp(14px, 1.8vw, 24px) 0; border-bottom: 1px solid var(--line); }
+.side.agent li { color: var(--ink-2); }
+.side.agent li.no { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--bad); text-decoration-thickness: 2px; }
+.seam { position: relative; color: var(--accent); }
+.seam svg { position: absolute; left: 50%; top: 0; height: 100%; width: 40px; translate: -50% 0; overflow: visible; }
+
+/* Enter */
+.enter { padding-block: 0 40px; }
+.enter h2 { font: 700 clamp(48px, 7vw, 116px)/1.15 var(--cn); }
+
+@media (max-width: 860px) {
+  .claim { grid-template-columns: 1fr; }
+  .claim-side { padding-bottom: 0; }
+  .sides { grid-template-columns: 1fr; gap: 40px; }
+  .seam { display: none; }
+}
+{{STYLE}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Graphite: a slight wobble and grain for pencil drafts. -->
+  <filter id="pencil" x="-2%" y="-10%" width="104%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
+</svg>
+<header class="top" data-top>
+  <div class="wrap">
+    <a class="brand" href="#" aria-label="Edition Loom">
+      <svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="thread" d="M65 18C52 27 52 37 65 45C78 53 78 63 65 82" stroke-width="6"/><path d="M68 24H31C26 24 23 27 23 32V68C23 73 26 76 31 76H68M23 50H61" stroke="currentColor" stroke-width="8"/><path class="thread" d="M65 18C60 22 57 26 58 30M71 49C76 55 76 62 71 69" stroke-width="6"/></g></svg>
+      Edition Loom
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a class="hide-sm" href="#review">审核</a>
+      <a class="hide-sm" href="/">Contexta</a>
+      <button type="button" class="theme" data-theme-toggle aria-label="切换深浅色">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <a class="go" href="https://admin.mycontexta.com/dashboard">进入管理端</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+{{HERO}}
+
+{{ACT}}
+
+  <section class="bound wrap" aria-labelledby="bound-title">
+    <p class="kicker">Who does what</p>
+    <h2 id="bound-title">助手负责<em>多</em>，<br>你负责<em>对</em>。</h2>
+    <div class="sides">
+      <div class="side agent">
+        <h3>助手</h3>
+        <ul><li>查词本、内容统计和任务</li><li>问清要求，推荐选词</li><li>出方案，等你确认</li><li>后台成批起草，只交草稿</li><li class="no">批准、发布、改历史</li></ul>
+      </div>
+      <div class="seam" aria-hidden="true"><svg viewBox="0 0 40 400" preserveAspectRatio="none"><path d="M20 0C4 50 4 100 20 150C36 200 36 250 20 300C4 350 12 380 20 400" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
+      <div class="side human">
+        <h3>你</h3>
+        <ul><li>说需求，确认方案</li><li>逐条审核，批准或退回</li><li>退回写明原因</li><li>按词本发布，需要时启用旧版</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="enter wrap" aria-labelledby="enter-title">
+    <h2 id="enter-title">给做内容的人。</h2>
+    <div class="entry">
+      <div>
+        <p class="name"><small>Team only</small>Edition Loom 管理端</p>
+        <a class="btn" href="https://admin.mycontexta.com/dashboard">进入管理端</a>
+      </div>
+      <div>
+        <p class="name"><small>For learners</small>想练单词？</p>
+        <a class="btn line" href="/">了解 Contexta</a>
+      </div>
+    </div>
+    <footer class="foot">
+      <a class="brand" href="#"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="thread" d="M65 18C52 27 52 37 65 45C78 53 78 63 65 82" stroke-width="6"/><path d="M68 24H31C26 24 23 27 23 32V68C23 73 26 76 31 76H68M23 50H61" stroke="currentColor" stroke-width="8"/><path class="thread" d="M65 18C60 22 57 26 58 30M71 49C76 55 76 62 71 69" stroke-width="6"/></g></svg>Edition Loom</a>
+      <nav aria-label="页脚"><a href="/">Contexta</a><span>© 2026 Contexta</span><a href="https://beian.miit.gov.cn/">粤ICP备2026122136号</a></nav>
+    </footer>
+  </section>
+</main>
+
+<script src="shared/words.js"></script>
+<script src="shared/page.js"></script>
+<script src="shared/avatar.js"></script>
+<script src="shared/studio-kit.js"></script>
+<script src="shared/studio-kit2.js"></script>
+<script>
+{{SCRIPT}}
+</script>
+</body>
+</html>

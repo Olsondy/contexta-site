@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contexta｜语境助手</title>
+<link rel="stylesheet" href="shared/fonts.css">
+<style>
+:root {
+  --paper: #f2eee3; --paper-2: #e9e3d3; --ink: #1b1d1b; --ink-2: #565a54; --line: #cfc8b6;
+  --marker: #ebc35c; --brass: #8c6d28; --band: #e0b54e; --ok: #2f7a55; --bad: #b2513f;
+  --cn: "Tsanger YuYang", "PingFang SC", sans-serif;
+  --en: "Satoshi", "Tsanger YuYang", system-ui, sans-serif;
+  --gutter: clamp(16px, 4vw, 64px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--paper); color: var(--ink); font: 400 17px/1.7 var(--cn); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: .35; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.45 0 0 0 0 0.35 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+.wrap { max-width: 1440px; margin: 0 auto; padding: 0 var(--gutter); }
+
+/* Header */
+.top { position: fixed; inset: 0 0 auto; z-index: 40; transition: background .3s, box-shadow .3s; }
+.top.scrolled { background: color-mix(in srgb, var(--paper) 90%, transparent); backdrop-filter: blur(10px); box-shadow: 0 1px 0 var(--line); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 16px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font: 700 26px/1 "Jaldi", var(--en); letter-spacing: .04em; }
+.brand img { width: 30px; height: 30px; }
+.nav { display: flex; align-items: center; gap: clamp(10px, 2vw, 28px); font: 500 15px/1 var(--cn); }
+.nav a.link { text-decoration: none; }
+.nav a.link:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; text-decoration-color: var(--marker); }
+.soon { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 1.5px dashed var(--line); border-radius: 999px; color: var(--ink-2); font-size: 13px; cursor: not-allowed; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 20px; border-radius: 999px; background: var(--ink); color: var(--paper); text-decoration: none; font: 700 15px/1 var(--cn); border: 0; cursor: pointer; transition: transform .2s; }
+.btn:hover { transform: translateY(-2px); }
+.btn:focus-visible, .opt:focus-visible, a:focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
+
+/* Hero: one word becomes a sentence */
+.hero { height: 280vh; position: relative; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; place-items: start center; padding-top: max(96px, 16vh); overflow: hidden; }
+.sentence-box { width: min(1180px, calc(100vw - 2 * var(--gutter))); }
+.source { font: 500 13px/1 var(--cn); color: var(--ink-2); letter-spacing: .08em; margin-bottom: 22px; opacity: var(--src-o, 0); }
+.sentence { font: 900 clamp(34px, 5.2vw, 82px)/1.08 var(--en); letter-spacing: -.025em; }
+.sentence .w { display: inline-block; opacity: var(--o, 0); transform: translateY(var(--y, 40px)); }
+.sentence .target { position: relative; display: inline-block; z-index: 2; transform-origin: 0 0; will-change: transform; }
+.sentence .target::before { content: ""; position: absolute; left: -.08em; right: -.08em; bottom: .04em; height: .5em; background: var(--marker); z-index: -1; transform-origin: left; transform: scaleX(var(--mk, 0)) skewX(-8deg); border-radius: 3px; }
+.translation { margin-top: 26px; font: 400 clamp(16px, 1.6vw, 22px)/1.6 var(--cn); color: var(--ink-2); max-width: 46em; opacity: var(--tr-o, 0); transform: translateY(calc((1 - var(--tr-o, 0)) * 16px)); }
+.claim { position: absolute; left: 0; right: 0; bottom: clamp(28px, 7vh, 72px); }
+.claim .wrap { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; }
+.claim h1 { font: 700 clamp(30px, 4.4vw, 68px)/1.12 var(--cn); letter-spacing: .01em; }
+.claim h1 em { font-style: normal; background: linear-gradient(transparent 62%, var(--marker) 62%); }
+.cue { font: 500 14px/1 var(--cn); color: var(--ink-2); display: flex; align-items: center; gap: 10px; opacity: var(--cue-o, 1); }
+.cue i { width: 1px; height: 44px; background: var(--ink); animation: cue 1.8s ease-in-out infinite; transform-origin: top; }
+@keyframes cue { 0% { transform: scaleY(0) } 50% { transform: scaleY(1) } 100% { transform: scaleY(0); transform-origin: bottom } }
+
+/* Watch */
+.watch { padding: clamp(80px, 12vw, 160px) 0; border-top: 2px solid var(--ink); background: var(--paper-2); overflow: hidden; }
+.watch .wrap { display: grid; grid-template-columns: 1fr auto; gap: clamp(32px, 6vw, 120px); align-items: center; }
+.watch .h2 em { font-style: normal; background: linear-gradient(transparent 60%, var(--marker) 60%); }
+.watch .big { font: 900 clamp(96px, 14vw, 230px)/.8 var(--en); letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 2px var(--ink); margin-bottom: 24px; }
+.frame { position: relative; width: clamp(240px, 24vw, 340px); transform: rotate(2.5deg); transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+.frame:hover { transform: rotate(0deg); }
+.frame video { display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border: 2px solid var(--ink); border-radius: 6px; box-shadow: 14px 14px 0 var(--ink); background: var(--ink); }
+.frame::before { content: ""; position: absolute; top: -16px; left: 50%; width: 120px; height: 34px; translate: -50% 0; rotate: -4deg; background: color-mix(in srgb, var(--marker) 80%, transparent); z-index: 2; }
+.sound { position: absolute; right: 14px; bottom: 14px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); display: grid; place-items: center; cursor: pointer; }
+.sound svg { width: 20px; height: 20px; }
+.sound .wave { opacity: .25; }
+.sound[aria-pressed="true"] { background: var(--marker); }
+.sound[aria-pressed="true"] .wave { opacity: 1; }
+
+/* Try */
+.try { padding: clamp(80px, 12vw, 160px) 0; border-top: 2px solid var(--ink); }
+.kicker { font: 900 13px/1 var(--en); letter-spacing: .2em; color: var(--brass); margin-bottom: 18px; }
+.h2 { font: 700 clamp(40px, 6.4vw, 104px)/1.02 var(--cn); letter-spacing: -.01em; }
+.quiz { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(32px, 6vw, 96px); margin-top: clamp(40px, 6vw, 80px); align-items: start; }
+.meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font: 500 13px/1 var(--cn); color: var(--ink-2); margin-bottom: 20px; }
+.meta .tag { border: 1.5px solid var(--ink); border-radius: 999px; padding: 6px 10px; color: var(--ink); }
+.assist { margin-left: auto; border: 0; background: none; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
+.assist i { width: 34px; height: 20px; border-radius: 999px; background: var(--line); position: relative; transition: background .2s; }
+.assist i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--paper); transition: transform .2s; }
+.assist[aria-pressed="true"] i { background: var(--ink); }
+.assist[aria-pressed="true"] i::after { transform: translateX(14px); }
+.passage { font: 500 clamp(20px, 2vw, 28px)/1.5 var(--en); }
+.passage mark { background: linear-gradient(transparent 58%, var(--marker) 58%); color: inherit; font-weight: 900; }
+.zh { display: none; margin-top: 14px; color: var(--ink-2); font-size: 16px; }
+[data-assist] .zh { display: block; }
+.prompt { margin-top: 28px; padding-top: 20px; border-top: 1.5px solid var(--ink); font: 700 18px/1.5 var(--en); }
+.opts { list-style: none; border-top: 2px solid var(--ink); }
+.opt { width: 100%; display: grid; grid-template-columns: 64px 1fr auto; align-items: center; text-align: left; padding: 18px 4px; border: 0; border-bottom: 2px solid var(--ink); background: none; cursor: pointer; transition: background .2s, padding .2s; }
+.opt:hover:not([aria-disabled]) { background: var(--paper-2); padding-left: 14px; }
+.opt b { font: 900 clamp(28px, 3vw, 44px)/1 var(--en); }
+.opt span { font: 700 clamp(24px, 2.4vw, 36px)/1.1 var(--en); letter-spacing: -.01em; }
+.opt small { grid-column: 2 / 4; font: 400 15px/1.6 var(--cn); color: var(--ink-2); max-height: 0; overflow: hidden; transition: max-height .5s ease, margin .5s; }
+[data-state="answered"] .opt small { max-height: 6em; margin-top: 8px; }
+.opt[data-result="correct"] { background: color-mix(in srgb, var(--marker) 55%, transparent); }
+.opt[data-result="wrong"] span { text-decoration: line-through; text-decoration-thickness: 3px; text-decoration-color: var(--bad); }
+.opt[data-result="other"] { opacity: .55; }
+.opt .mark { font: 900 14px/1 var(--en); letter-spacing: .1em; }
+.opt[data-result="correct"] .mark::after { content: "正确"; font-family: var(--cn); }
+.opt[data-result="wrong"] .mark::after { content: "你的选择"; font-family: var(--cn); color: var(--bad); }
+.compare { margin-top: 28px; background: var(--ink); color: var(--paper); padding: 24px 26px; border-radius: 4px; }
+.compare h3 { font: 700 15px/1 var(--cn); color: var(--marker); margin-bottom: 12px; letter-spacing: .06em; }
+.compare p { font-size: 16px; }
+.compare strong { font-family: var(--en); }
+.after { margin-top: 20px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.ghost { background: none; border: 2px solid var(--ink); border-radius: 999px; padding: 11px 18px; font: 700 15px/1 var(--cn); cursor: pointer; }
+
+/* Band */
+.band { background: var(--band); border-block: 2px solid var(--ink); padding: clamp(64px, 9vw, 120px) 0; overflow: hidden; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); border-left: 2px solid var(--ink); }
+.step { padding: 8px clamp(16px, 2vw, 32px) 0; border-right: 2px solid var(--ink); }
+.step .n { font: 900 clamp(72px, 9vw, 150px)/.85 var(--en); color: transparent; -webkit-text-stroke: 2px var(--ink); letter-spacing: -.04em; }
+.step h3 { font: 700 clamp(22px, 2.2vw, 32px)/1.2 var(--cn); margin-top: 22px; }
+.step p { margin-top: 8px; font-size: 15px; }
+.band .h2 { margin-bottom: clamp(40px, 6vw, 72px); }
+[data-reveal] { opacity: 0; transform: translateY(36px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); transition-delay: calc(var(--i, 0) * 90ms); }
+[data-reveal].in { opacity: 1; transform: none; }
+
+/* Books */
+.books { padding: clamp(80px, 12vw, 160px) 0; }
+.books .wrap { display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px; align-items: center; }
+.fan { position: relative; height: clamp(300px, 34vw, 480px); }
+.fan img { position: absolute; bottom: 0; left: 50%; width: clamp(120px, 13vw, 190px); border: 2px solid var(--ink); border-radius: 10px; box-shadow: 6px 6px 0 var(--ink); transform-origin: 50% 120%; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.fan:hover img { transform: translateX(-50%) rotate(calc(var(--r) * 1.4deg)) translateY(-10px); }
+.fan img { transform: translateX(-50%) rotate(calc(var(--r) * 1deg)); }
+
+/* Get */
+.get { background: var(--ink); color: var(--paper); padding: clamp(80px, 12vw, 160px) 0 clamp(48px, 6vw, 80px); }
+.get .h2 em { font-style: normal; color: var(--marker); }
+.entries { margin-top: clamp(40px, 6vw, 72px); display: grid; grid-template-columns: 1.4fr 1fr; gap: 2px; background: #3a3d39; border: 2px solid #3a3d39; }
+.entry { background: var(--ink); padding: clamp(24px, 3vw, 40px); }
+.entry .label { font: 900 12px/1 var(--en); letter-spacing: .2em; color: var(--marker); }
+.entry .name { font: 700 clamp(30px, 3.8vw, 58px)/1.1 var(--cn); margin: 18px 0 22px; }
+.entry .btn { background: var(--marker); color: var(--ink); }
+.entry.off .name { color: #7d817b; }
+.entry.off p { color: #9a9e97; font-size: 15px; }
+.toast { min-height: 1.6em; margin-top: 12px; font-size: 14px; color: var(--marker); }
+.foot { border-top: 1px solid #3a3d39; margin-top: clamp(56px, 8vw, 96px); padding-top: 24px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 13px; color: #9a9e97; }
+.foot a { text-decoration: none; }
+.foot .brand { font-size: 20px; color: var(--paper); }
+.foot .brand img { width: 22px; height: 22px; }
+.foot nav { display: flex; gap: 20px; align-items: center; }
+
+@media (max-width: 900px) {
+  .nav .link, .nav .soon { display: none; }
+  .quiz { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: 1fr 1fr; border-left: 0; }
+  .step { border-right: 0; border-top: 2px solid var(--ink); padding: 20px 0 28px; }
+  .books .wrap, .watch .wrap { grid-template-columns: 1fr; }
+  .frame { justify-self: center; }
+  .entries { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) { .steps { grid-template-columns: 1fr; } .opt { grid-template-columns: 44px 1fr auto; } }
+</style>
+</head>
+<body>
+<header class="top" data-top>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="shared/contexta-mark-ink.svg" alt="">Contexta</a>
+    <nav class="nav" aria-label="主导航">
+      <a class="link" href="#try">试一题</a>
+      <a class="link" href="/studio/">Edition Loom</a>
+      <span class="soon" aria-disabled="true">网页版 · 敬请期待</span>
+      <a class="btn" href="#get">打开小程序</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" data-hero aria-labelledby="hero-title">
+    <div class="stage">
+      <div class="sentence-box">
+        <p class="source">托福语境练习 · 非官方内容</p>
+        <p class="sentence" data-sentence lang="en">
+          <span class="w">The</span> <span class="w">rapid</span> <span class="target" data-target>construction</span> <span class="w">of</span> <span class="w">elevated</span> <span class="w">walkways</span> <span class="w">allowed</span> <span class="w">visitors</span> <span class="w">to</span> <span class="w">cross</span> <span class="w">the</span> <span class="w">wetlands</span> <span class="w">without</span> <span class="w">disturbing</span> <span class="w">the</span> <span class="w">soil</span> <span class="w">below.</span>
+        </p>
+        <p class="translation">高架步道的快速<strong>建造</strong>让游客可以穿过湿地，同时不扰动下方的土壤。</p>
+      </div>
+      <div class="claim">
+        <div class="wrap">
+          <h1 id="hero-title">一个单词，<br>就是<em>一次语境练习</em>。</h1>
+          <p class="cue"><i></i>往下滚动</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="watch" aria-labelledby="watch-title">
+    <div class="wrap">
+      <div>
+        <p class="big" aria-hidden="true">Watch</p>
+        <h2 class="h2" id="watch-title">看一遍，<br><em>就知道怎么练</em>。</h2>
+      </div>
+      <div class="frame" data-promo>
+        <video autoplay muted loop playsinline preload="metadata" aria-label="Contexta 宣传短片"></video>
+        <button type="button" class="sound" data-promo-sound aria-label="打开声音" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="wave" d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="try" id="try" aria-labelledby="try-title">
+    <div class="wrap">
+      <p class="kicker">TRY ONE</p>
+      <h2 class="h2" id="try-title">试一题。</h2>
+      <div class="quiz" data-quiz>
+        <div>
+          <div class="meta">
+            <span class="tag">托福语境练习</span><span>非官方内容</span>
+            <button type="button" class="assist" data-quiz-assist aria-pressed="false"><i></i>中文辅助</button>
+          </div>
+          <p class="passage" lang="en">The library keeps several handwritten field journals in a climate-controlled room because researchers still consider them highly <mark>prized</mark> records of the region’s early plant life.</p>
+          <p class="zh">图书馆把几本手写的野外考察日志存放在恒温恒湿的房间里，因为研究者至今仍把它们视为该地区早期植物的珍贵记录。</p>
+          <p class="prompt" lang="en">The word “prized” in the passage is closest in meaning to:</p>
+          <div data-quiz-explain hidden>
+            <div class="compare">
+              <h3>最强迷惑项对比</h3>
+              <p><strong>uncommon</strong> 只说“不常见”；<strong>prized</strong> 强调“被珍惜、被认为有价值”。稀有的东西不一定被珍视。</p>
+            </div>
+            <div class="after">
+              <button type="button" class="ghost" data-quiz-reset>重新作答</button>
+              <a class="btn" href="#get">去小程序继续</a>
+            </div>
+          </div>
+        </div>
+        <ul class="opts">
+          <li><button type="button" class="opt" data-opt data-correct><b>A</b><span lang="en">valued</span><em class="mark"></em><small>被重视的、有价值的。prized 修饰 records，说这些日志被视为珍贵的记录。</small></button></li>
+          <li><button type="button" class="opt" data-opt><b>B</b><span lang="en">universal</span><em class="mark"></em><small>普遍的。文中没有“普遍”的意思。</small></button></li>
+          <li><button type="button" class="opt" data-opt><b>C</b><span lang="en">uncommon</span><em class="mark"></em><small>不常见的。手写日志确实稀少，但句子强调的是被珍视。</small></button></li>
+          <li><button type="button" class="opt" data-opt><b>D</b><span lang="en">preserved</span><em class="mark"></em><small>被保存的。恒温室在“保存”它们，但 prized 说的是价值。</small></button></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="loop-title">
+    <div class="wrap">
+      <p class="kicker" style="color:var(--ink)">ONE WORD · 5–10 MIN</p>
+      <h2 class="h2" id="loop-title">一次练习，四步走完。</h2>
+      <div class="steps">
+        <article class="step" data-reveal style="--i:0"><p class="n">01</p><h3>翻开词卡</h3><p>词义、音标，连着英文语境和中文译文一起看。</p></article>
+        <article class="step" data-reveal style="--i:1"><p class="n">02</p><h3>做语境题</h3><p>一个词一组题，中文辅助可开可关。</p></article>
+        <article class="step" data-reveal style="--i:2"><p class="n">03</p><h3>看懂错在哪</h3><p>逐项解析，最强迷惑项单独对比。</p></article>
+        <article class="step" data-reveal style="--i:3"><p class="n">04</p><h3>学完留痕</h3><p>计入完整学完，答错的留在需复习。</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="books" aria-labelledby="books-title">
+    <div class="wrap">
+      <div>
+        <p class="kicker">WORDBOOKS</p>
+        <h2 class="h2" id="books-title">选一本词本，<br>从任意一个词开始。</h2>
+      </div>
+      <div class="fan" data-reveal aria-hidden="true">
+        <img src="shared/covers/campus-books-card.webp" style="--r:-24" alt="">
+        <img src="shared/covers/study-window-card.webp" style="--r:-14" alt="">
+        <img src="shared/covers/language-lab-card.webp" style="--r:-4" alt="">
+        <img src="shared/covers/reading-cards-card.webp" style="--r:6" alt="">
+        <img src="shared/covers/vocabulary-notes-card.webp" style="--r:16" alt="">
+        <img src="shared/covers/graduation-books-card.webp" style="--r:26" alt="">
+      </div>
+    </div>
+  </section>
+
+  <section class="get" id="get" aria-labelledby="get-title">
+    <div class="wrap">
+      <h2 class="h2" id="get-title">下一个单词，<br><em>从微信里开始。</em></h2>
+      <div class="entries">
+        <div class="entry" data-entry>
+          <p class="label">MINI PROGRAM</p>
+          <p class="name">奥尔森迪语境助手</p>
+          <button type="button" class="btn" data-copy="奥尔森迪语境助手">复制名称，去微信搜索</button>
+          <p class="toast" role="status" aria-live="polite" data-toast></p>
+        </div>
+        <div class="entry off">
+          <p class="label">WEB</p>
+          <p class="name">网页版</p>
+          <p>敬请期待</p>
+        </div>
+      </div>
+      <footer class="foot">
+        <a class="brand" href="#"><img src="shared/contexta-mark.svg" alt="">Contexta</a>
+        <nav aria-label="页脚">
+          <a href="/studio/">Edition Loom</a>
+          <span>© 2026 Contexta</span>
+          <a href="https://beian.miit.gov.cn/">粤ICP备2026122136号</a>
+        </nav>
+      </footer>
+    </div>
+  </section>
+</main>
+
+<script src="shared/common.js"></script>
+<script>
+(() => {
+  const top = document.querySelector('[data-top]')
+  const hero = document.querySelector('[data-hero]')
+  const stage = hero.querySelector('.stage')
+  const target = hero.querySelector('[data-target]')
+  const words = [...hero.querySelectorAll('.sentence .w')]
+  const reduced = document.documentElement.hasAttribute('data-reduced')
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+  const ease = (t) => 1 - Math.pow(1 - t, 3)
+  let start = { x: 0, y: 0, s: 1 }
+
+  const measure = () => {
+    target.style.transform = 'none'
+    const r = target.getBoundingClientRect()
+    const st = stage.getBoundingClientRect()
+    const left = r.left - st.left
+    const topY = r.top - st.top
+    const s = Math.min((st.width * 0.86) / r.width, (st.height * 0.34) / r.height)
+    start = { x: st.width / 2 - (left + (r.width * s) / 2), y: st.height * 0.4 - (topY + (r.height * s) / 2), s }
+  }
+
+  const render = () => {
+    top.classList.toggle('scrolled', scrollY > 20)
+    const rect = hero.getBoundingClientRect()
+    const p = reduced ? 1 : clamp(-rect.top / (hero.offsetHeight - innerHeight))
+    const move = ease(clamp(p / 0.45))
+    const s = start.s + (1 - start.s) * move
+    target.style.transform = `translate(${start.x * (1 - move)}px, ${start.y * (1 - move)}px) scale(${s})`
+    words.forEach((w, i) => {
+      const t = ease(clamp((p - 0.2 - i * 0.012) / 0.25))
+      w.style.setProperty('--o', t)
+      w.style.setProperty('--y', `${(1 - t) * 40}px`)
+    })
+    stage.style.setProperty('--mk', ease(clamp((p - 0.55) / 0.15)))
+    stage.style.setProperty('--tr-o', ease(clamp((p - 0.68) / 0.15)))
+    stage.style.setProperty('--src-o', ease(clamp((p - 0.5) / 0.15)))
+    stage.style.setProperty('--cue-o', 1 - clamp(p / 0.1))
+  }
+  stage.style.setProperty('--mk', 0)
+  const sync = () => { measure(); render() }
+  document.fonts.ready.then(sync)
+  addEventListener('resize', sync)
+  addEventListener('scroll', () => requestAnimationFrame(render), { passive: true })
+  sync()
+})()
+</script>
+</body>
+</html>

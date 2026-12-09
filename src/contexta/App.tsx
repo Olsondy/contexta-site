@@ -39,6 +39,9 @@ export function App() {
         <ThemeToggle />
         <a className="go" href="#get">
           打开小程序
+          <svg viewBox="0 0 16 10" aria-hidden="true">
+            <path d="M1 5h13M10 1l4 4-4 4" />
+          </svg>
         </a>
       </TopBar>
       <main>

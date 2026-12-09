@@ -141,15 +141,18 @@ button {
   gap: 6px;
   align-items: center;
 }
-.nav .go::after {
-  content: "";
-  width: 14px;
-  height: 1.5px;
-  background: currentColor;
-  transition: width 0.25s var(--ease-out);
+.nav .go svg {
+  width: 16px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.25s var(--ease-out);
 }
-.nav .go:hover::after {
-  width: 22px;
+.nav .go:hover svg {
+  transform: translateX(3px);
 }
 .soon {
   color: var(--ink-3);

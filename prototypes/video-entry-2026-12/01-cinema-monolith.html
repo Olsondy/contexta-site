@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>01 无边界放映厅入口 — Contexta｜语境助手</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    @font-face { font-family: "Satoshi"; src: url("../../src/fonts/satoshi-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Satoshi"; src: url("../../src/fonts/satoshi-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+    @font-face { font-family: "Satoshi"; src: url("../../src/fonts/satoshi-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+    @font-face { font-family: "Satoshi"; src: url("../../src/fonts/satoshi-latin-900-normal.woff2") format("woff2"); font-weight: 900; font-display: swap; }
+
+    :root {
+      /* Seamless match to v5 promo film background (#FCFBF8) */
+      --paper: #fcfbf8;
+      --paper-2: #f3f0e8;
+      --ink: #1a1c1a;
+      --ink-dim: #5c615c;
+      --hair: rgba(26, 28, 26, 0.11);
+      --accent: #b83b2a;
+      --accent-soft: rgba(184, 59, 42, 0.1);
+      --ok: #216b4f;
+      --ok-soft: rgba(33, 107, 79, 0.1);
+      --font-sans: "Satoshi", "Noto Sans SC", -apple-system, sans-serif;
+      --font-serif: "Instrument Serif", Georgia, serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Ultra-clean floating chrome */
+    header.chrome {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      height: 68px;
+      padding: 0 clamp(20px, 4vw, 56px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(180deg, rgba(252, 251, 248, 0.92) 0%, rgba(252, 251, 248, 0) 100%);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand svg { width: 24px; height: 24px; }
+    .chrome-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 0.88rem;
+    }
+    .chrome-link {
+      color: var(--ink-dim);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .chrome-link:hover { color: var(--ink); }
+    .chrome-pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--paper);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.86rem;
+    }
+
+    /* =====================================================================
+       SECTION 1: SEAMLESS CINEMA MONOLITH HERO (VIDEO FIRST!)
+       ===================================================================== */
+    .cinema-hero {
+      min-height: 100dvh;
+      padding: 76px clamp(16px, 3.5vw, 48px) 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .stage-wrap {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .monolith {
+      position: relative;
+      width: 100%;
+      max-width: 1360px;
+      aspect-ratio: 16 / 9;
+      max-height: calc(100dvh - 168px);
+      background: var(--paper);
+      overflow: hidden;
+      border-radius: 18px;
+      box-shadow: 0 24px 64px -32px rgba(26, 28, 26, 0.14);
+      transition: border-radius 0.5s var(--ease);
+    }
+    .monolith video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Single magnetic Sound/Full-film Pill floating cleanly at bottom-center of video */
+    .video-hud {
+      position: absolute;
+      inset: auto 24px 24px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      pointer-events: none;
+    }
+    .video-hud > * { pointer-events: auto; }
+    .hook-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(252, 251, 248, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(26, 28, 26, 0.1);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink);
+    }
+    .rec-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .sound-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      height: 48px;
+      padding: 0 22px;
+      border-radius: 999px;
+      border: 0;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 14px 32px -10px rgba(26, 28, 26, 0.35);
+      transition: background 0.25s var(--ease), transform 0.25s var(--ease);
+      will-change: transform;
+    }
+    .sound-cta:hover { background: var(--accent); }
+    .sound-cta:active { transform: scale(0.97); }
+    .time-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(252, 251, 248, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(26, 28, 26, 0.1);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    /* Hairline bottom bar under hero video */
+    .hero-foot {
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--hair);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.9rem;
+      color: var(--ink-dim);
+    }
+    .hero-foot strong { color: var(--ink); font-weight: 700; }
+    .scroll-down {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    /* =====================================================================
+       SECTION 2: DIRECT CONTINUATION FROM VIDEO ("TRY DEPOSIT YOURSELF")
+       ===================================================================== */
+    section.band {
+      padding: clamp(64px, 8vw, 112px) clamp(20px, 4vw, 56px);
+      border-top: 1px solid var(--hair);
+    }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+    h2 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3.3rem);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+
+    .bridge-grid {
+      margin-top: 3rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 4rem;
+      align-items: start;
+    }
+    .sent-display {
+      font-family: var(--font-serif);
+      font-size: clamp(1.9rem, 3.2vw, 2.8rem);
+      line-height: 1.26;
+      margin: 0 0 1.25rem;
+    }
+    .sent-display mark {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 0 0.2em;
+      font-style: italic;
+    }
+    .opts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 1.5rem;
+    }
+    .opt-btn {
+      padding: 15px 18px;
+      border: 1px solid var(--hair);
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      gap: 12px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .opt-btn:hover { border-color: var(--ink); }
+    .opt-btn.ok { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+    .opt-btn.bad { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+    .explain-panel {
+      border-top: 2px solid var(--ink);
+      padding-top: 1.5rem;
+    }
+    .explain-panel p {
+      margin: 0.75rem 0 0;
+      color: var(--ink-dim);
+      font-size: 0.96rem;
+    }
+
+    /* Architectural 4-row product overview (No card boxes) */
+    .spec-list {
+      margin-top: 2.5rem;
+      border-top: 2px solid var(--ink);
+    }
+    .spec-row {
+      display: grid;
+      grid-template-columns: 80px minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: 2rem;
+      padding: 2rem 0;
+      border-bottom: 1px solid var(--hair);
+      align-items: baseline;
+    }
+    .spec-num {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .spec-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .spec-desc {
+      margin: 0;
+      color: var(--ink-dim);
+      font-size: 0.98rem;
+    }
+
+    /* Exit Bar */
+    .exit-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 3rem;
+      align-items: center;
+    }
+    .mp-name {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      margin: 0.5rem 0 1.25rem;
+    }
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      height: 50px;
+      padding: 0 26px;
+      border-radius: 999px;
+      border: 0;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--accent); }
+    .copy-msg {
+      margin-top: 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--ok);
+      min-height: 1.3em;
+    }
+
+    footer {
+      padding: 28px clamp(20px, 4vw, 56px) 44px;
+      border-top: 1px solid var(--hair);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-dim);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="chrome">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <g transform="matrix(1.12 0 0 1.12 -6 -6)">
+          <path d="M69 26 A31 31 0 1 1 27 67" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" />
+          <g fill="currentColor">
+            <circle cx="67" cy="34" r="3.4" opacity=".42" />
+            <circle cx="58" cy="43" r="4.5" opacity=".62" />
+            <circle cx="48" cy="53" r="5.6" opacity=".82" />
+            <circle cx="36" cy="65" r="7.2" />
+          </g>
+        </g>
+      </svg>
+      <span>Contexta｜语境助手</span>
+    </a>
+    <div class="chrome-right">
+      <a class="chrome-link" href="./index.html">← 返回 4 版对比</a>
+      <a class="chrome-link" href="#try">试做一题</a>
+      <a class="chrome-link" href="#overview">产品闭环</a>
+      <a class="chrome-pill" href="#entry">打开小程序</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- SECTION 1: SEAMLESS CINEMA MONOLITH HERO -->
+    <section class="cinema-hero">
+      <div class="stage-wrap">
+        <div class="monolith" id="monolith">
+          <video id="heroVideo" autoplay muted playsinline loop poster="../../public/media/contexta-film-wide.jpg">
+            <source src="../../public/media/contexta-film-wide.mp4" type="video/mp4" />
+          </video>
+          <div class="video-hud">
+            <span class="hook-badge"><span class="rec-dot"></span><span id="hookModeLabel">HOOK 循环预览（静音）</span></span>
+            <button type="button" class="sound-cta" id="soundBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              <span id="soundBtnText">开启声音，看完整 60s</span>
+            </button>
+            <span class="time-pill" id="timePill">00:00 / 01:00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-foot">
+        <span><strong>Contexta｜语境助手</strong> — 把单词放回句子里练，5–10 分钟跑完一次语境练习。</span>
+        <a class="scroll-down" href="#try">往下试做视频里的例题 ↓</a>
+      </div>
+    </section>
+
+    <!-- SECTION 2: CONTINUE DIRECTLY FROM VIDEO -->
+    <section class="band" id="try">
+      <div class="container">
+        <div class="kicker">FROM THE FILM · 承接刚才的句子</div>
+        <h2>刚在短片里看到的 deposit，现在自己判一次</h2>
+
+        <div class="bridge-grid">
+          <div>
+            <p class="sent-display">
+              Look at the pale <mark>deposit</mark> beside the river.
+            </p>
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <button type="button" class="opt-btn" id="zhToggle" style="padding: 8px 14px; font-size: 0.84rem;" aria-pressed="false">中文辅助：关</button>
+              <span id="zhHint" style="display: none; font-size: 0.92rem; color: var(--ink-dim);">看河边那一层浅色的 ____。</span>
+            </div>
+            <div class="opts-grid" id="quizOpts">
+              <button type="button" class="opt-btn" data-ok="0"><span>A</span><span>押金；担保金</span></button>
+              <button type="button" class="opt-btn" data-ok="1"><span>B</span><span>沉积物；沉积层</span></button>
+              <button type="button" class="opt-btn" data-ok="0"><span>C</span><span>银行存款</span></button>
+              <button type="button" class="opt-btn" data-ok="0"><span>D</span><span>定金收据</span></button>
+            </div>
+          </div>
+
+          <div class="explain-panel">
+            <div class="kicker" style="margin-bottom: 0.4rem;">INSTANT FEEDBACK · 最强迷惑项辨析</div>
+            <strong id="fbTitle" style="font-size: 1.15rem;">点选左侧任意选项，体验小程序即时解析</strong>
+            <p id="fbBody">
+              在 Contexta 里，每道语境题的答案、整题双语对照与易混词辨析均在发布前人工审核并冻结，不在练习中实时生成。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: PRODUCT OVERVIEW -->
+    <section class="band" id="overview">
+      <div class="container">
+        <div class="kicker">PRODUCT ARCHITECTURE · 整体产品介绍</div>
+        <h2>短而完整的 5–10 分钟语境闭环</h2>
+
+        <div class="spec-list">
+          <div class="spec-row">
+            <span class="spec-num">01</span>
+            <span class="spec-title">多用途词本，自主选词</span>
+            <p class="spec-desc">按学习用途选择词本（含雅思语境练习、托福语境练习等非官方内容），支持跳过、换词、翻面看词义、英美音标与收藏回到对应词本。</p>
+          </div>
+          <div class="spec-row">
+            <span class="spec-num">02</span>
+            <span class="spec-title">一词一组语境题 + 中文辅助</span>
+            <p class="spec-desc">每个单词对应一组真实语境题，卡住时可随时开关中文辅助；支持主动作答或直接查看答案，立即获得固定逐项解析。</p>
+          </div>
+          <div class="spec-row">
+            <span class="spec-num">03</span>
+            <span class="spec-title">完整学完与错题自动留痕</span>
+            <p class="spec-desc">完成基础题组计入「完整学完」；答错或查看答案自动留下需复习记录，暂放仍保持未完成，题组内支持随时回看。</p>
+          </div>
+          <div class="spec-row">
+            <span class="spec-num">04</span>
+            <span class="spec-title">看得见的节奏与护眼夜间</span>
+            <p class="spec-desc">词库进度、近 7 天学习记录、可选每日题数目标、逐题 XP / 积分与学习伙伴勋章，完整适配深色模式。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: ENTRY -->
+    <section class="band" id="entry">
+      <div class="container exit-grid">
+        <div>
+          <div class="kicker">WECHAT MINI PROGRAM · 微信小程序</div>
+          <p class="mp-name">奥尔森迪语境助手</p>
+          <button type="button" class="copy-btn" id="copyBtn">复制完整名称，去微信搜索</button>
+          <div class="copy-msg" id="copyMsg" role="status" aria-live="polite"></div>
+        </div>
+        <div style="border-left: 1px solid var(--hair); padding-left: 2.5rem;">
+          <div class="kicker" style="color: var(--ink-dim);">WEB H5 · 网页版</div>
+          <strong style="font-size: 1.5rem;">敬请期待</strong>
+          <p style="margin: 0.75rem 0 0; color: var(--ink-dim); font-size: 0.94rem;">
+            网页版支持手机号登录；在小程序里绑定同一手机号的用户登录网页版后进入同一账户，学习数据共享。
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Contexta｜语境助手 · 一个单词，一次语境练习</span>
+    <span>PROTOTYPE 01 · SEAMLESS CINEMA MONOLITH</span>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+  <script>
+    const video = document.getElementById('heroVideo');
+    const soundBtn = document.getElementById('soundBtn');
+    const soundBtnText = document.getElementById('soundBtnText');
+    const hookModeLabel = document.getElementById('hookModeLabel');
+    const timePill = document.getElementById('timePill');
+    let fullMode = false;
+
+    const fmt = (s) => {
+      const m = Math.floor(s / 60);
+      const sec = Math.floor(s % 60);
+      return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+    };
+
+    // In muted preview mode, loop the punchy first 17.7s Hook continuously
+    video.addEventListener('timeupdate', () => {
+      const dur = video.duration || 60;
+      timePill.textContent = `${fmt(video.currentTime)} / ${fmt(dur)}`;
+      if (!fullMode && video.currentTime >= 17.7) {
+        video.currentTime = 0;
+      }
+    });
+
+    soundBtn.addEventListener('click', () => {
+      fullMode = !fullMode;
+      if (fullMode) {
+        video.currentTime = 0;
+        video.muted = false;
+        video.controls = true;
+        video.loop = false;
+        video.play();
+        hookModeLabel.textContent = '完整 60s 宣传片（有声）';
+        soundBtnText.textContent = '返回静音 Hook 预览';
+      } else {
+        video.muted = true;
+        video.controls = false;
+        video.loop = true;
+        video.currentTime = 0;
+        video.play();
+        hookModeLabel.textContent = 'HOOK 循环预览（静音）';
+        soundBtnText.textContent = '开启声音，看完整 60s';
+      }
+    });
+
+    // Subtle ScrollTrigger scale-down as you leave the cinema monolith
+    if (window.gsap && window.ScrollTrigger) {
+      gsap.registerPlugin(ScrollTrigger);
+      gsap.to('#monolith', {
+        scale: 0.92,
+        borderRadius: '28px',
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.cinema-hero',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true
+        }
+      });
+    }
+
+    // Quiz interaction
+    const zhToggle = document.getElementById('zhToggle');
+    const zhHint = document.getElementById('zhHint');
+    zhToggle.addEventListener('click', () => {
+      const on = zhToggle.getAttribute('aria-pressed') === 'true';
+      zhToggle.setAttribute('aria-pressed', String(!on));
+      zhToggle.textContent = !on ? '中文辅助：开' : '中文辅助：关';
+      zhHint.style.display = !on ? 'inline' : 'none';
+    });
+
+    const fbTitle = document.getElementById('fbTitle');
+    const fbBody = document.getElementById('fbBody');
+    const opts = [...document.querySelectorAll('#quizOpts .opt-btn')];
+    opts.forEach((b) => {
+      b.addEventListener('click', () => {
+        opts.forEach((o) => {
+          o.classList.remove('ok', 'bad');
+          if (o.dataset.ok === '1') o.classList.add('ok');
+        });
+        if (b.dataset.ok !== '1') b.classList.add('bad');
+        fbTitle.textContent = b.dataset.ok === '1' ? '回答正确 · 语境命中「沉积物」' : '已记入需复习 · 正确答案是 B 沉积物';
+        fbBody.innerHTML = '<strong>最强迷惑项辨析（A 押金）：</strong> 押金义项通常搭配 refundable / pay / return；本题中 <em>pale</em>（浅色）与 <em>beside the river</em>（河边）明确指向自然沉积物。';
+      });
+    });
+
+    // Copy MP name
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText('奥尔森迪语境助手');
+        document.getElementById('copyMsg').textContent = '已复制「奥尔森迪语境助手」，请在微信搜索小程序打开。';
+      } catch {
+        document.getElementById('copyMsg').textContent = '请手动复制：奥尔森迪语境助手';
+      }
+    });
+  </script>
+</body>
+</html>

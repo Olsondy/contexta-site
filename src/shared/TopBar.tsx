@@ -1,17 +1,26 @@
 import { type ReactNode, useEffect, useState } from 'react'
 
-type Props = { brand: ReactNode; label: string; children: ReactNode }
+type Props = {
+  brand: ReactNode
+  label: string
+  children: ReactNode
+  actions?: ReactNode
+  extra?: ReactNode
+  className?: string
+  id?: string
+}
 
-export function TopBar({ brand, label, children }: Props) {
+export function TopBar({ brand, label, children, actions, extra, className, id }: Props) {
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
-    const onScroll = () => setScrolled(scrollY > 24)
+    const onScroll = () => setScrolled(scrollY > 36)
     onScroll()
     addEventListener('scroll', onScroll, { passive: true })
     return () => removeEventListener('scroll', onScroll)
   }, [])
+  const cls = ['top', scrolled ? 'scrolled' : '', className ?? ''].filter(Boolean).join(' ')
   return (
-    <header className={scrolled ? 'top scrolled' : 'top'}>
+    <header className={cls} id={id}>
       <div className="wrap">
         <a className="brand" href="#top" aria-label={label}>
           {brand}
@@ -19,7 +28,9 @@ export function TopBar({ brand, label, children }: Props) {
         <nav className="nav" aria-label="主导航">
           {children}
         </nav>
+        {actions && <div className="top-actions">{actions}</div>}
       </div>
+      {extra}
     </header>
   )
 }

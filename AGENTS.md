@@ -9,7 +9,8 @@ contexta-site 的维护说明：mycontexta.com 官网（`/` Contexta 学习者�
 | `index.html`、`studio/index.html` | 两个页面的 HTML 入口（head、主题脚本）；正文由 React 组件预渲染 |
 | `src/contexta/`、`src/studio/` | 两个页面的组件、样式与动效模块 |
 | `src/shared/` | 共用外壳：令牌与布局 `site.css`、字体、顶栏、页脚、主题切换、Logo |
-| `src/content/` | 示例词卡数据 `words.ts`；小程序名称、入口链接、H5 地址与宣传片路径 `site.ts` |
+| `src/content/` | 示例词卡数据 `words.ts`、试一题与义项数据 `quiz.ts`；小程序名称、入口链接、H5 地址与宣传片路径 `site.ts` |
+| `src/assets/` | Edition Loom 图标、官网「怎么练」10 张浅色/深色小程序截图（`screens/`）与可选小程序码 |
 | `src/fonts/` | 自托管字体（中文为按页面用字生成的子集） |
 | `public/` | 原样发布的文件：favicon、`media/` 网页版宣传片与封面 |
 | `scripts/` | 预渲染、字体子集、宣传片转码、打包与部署脚本 |
@@ -18,7 +19,7 @@ contexta-site 的维护说明：mycontexta.com 官网（`/` Contexta 学习者�
 | `PRODUCT.md` | 官网可以说什么、不能说什么 |
 | `DESIGN.md` | 视觉系统与页面结构 |
 
-技术栈：Vite + React 19 + TypeScript，Biome 负责格式与 Lint，包管理固定 pnpm。页面在构建时预渲染成完整 HTML，再在浏览器里接管交互；动效模块挂在组件的 effect 里，离开视野即停止。
+技术栈：Vite + React 19 + TypeScript + GSAP + Lenis，Biome 负责格式与 Lint，包管理固定 pnpm。页面在构建时预渲染成完整 HTML，再在浏览器里接管交互；动效模块挂在组件的 effect 里，离开视野即停止并在卸载时完整清理。
 
 ## 本地预览与部署
 
@@ -57,4 +58,4 @@ pnpm check      # Biome
 
 ## 宣传短片
 
-源码与成片在 `promo/`，按版本分目录（`v4/`、`v5/`），各版本说明见 [promo/README.md](promo/README.md)。官网放的是网页版：竖版给手机与竖屏、横版给宽屏，由 `scripts/promo-web.sh <竖版.mp4> <横版.mp4>` 转码到 `public/media/`（文件名固定，页面无需改动）。宣传片段落让页面在视频周围延伸成片自己的底色（`src/contexta/film-room.ts`），换片后不用调整页面。
+源码与成片在 `promo/`，按版本分目录（`v4/`、`v5/`），各版本说明见 [promo/README.md](promo/README.md)。官网放的是网页版：竖版给手机与竖屏、横版给宽屏（选片媒体查询配置在 `src/content/site.ts` 的 `PROMO.wideQuery`，每次只下载一个版本），由 `scripts/promo-web.sh <竖版.mp4> <横版.mp4>` 转码到 `public/media/`（文件名固定，页面无需改动）。宣传片直接作为 `/` 首屏（`src/contexta/Film.tsx` + `src/contexta/film-room.ts`）：静音循环前 17.7 秒并支持开启声音观看完整 60 秒，四周由边缘采样画布延伸底色，离开视野暂停播放并停止画布绘制。

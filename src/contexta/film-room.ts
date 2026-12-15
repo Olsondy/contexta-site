@@ -1,125 +1,185 @@
-// Promo film as part of the page: the room canvas carries the frame's live edge colours outward,
-// so the film's own ground (paper, or the dark-mode segment) becomes the page around it.
+// Cinema hero media & ambient room canvas controller.
+// Selects a single cut via PROMO.wideQuery, paints the frame's outer edges onto a blurred room
+// canvas, pauses video and stops canvas rAF off-screen, and applies subtle scroll-driven scaling.
 import { PROMO } from '../content/site'
 import { prefersReducedMotion } from '../shared/motion'
 
 const EDGE = 16 // source pixels averaged for each outer strip
 
-export function mountFilm(section: HTMLElement) {
-  const reduced = prefersReducedMotion()
-  const figure = section.querySelector<HTMLElement>('[data-promo]')
-  const video = section.querySelector<HTMLVideoElement>('video')
-  const room = section.querySelector<HTMLCanvasElement>('[data-promo-room]')
-  const ctx = room?.getContext('2d')
-  if (!figure || !video || !room || !ctx) return () => {}
+export type FilmRoomElements = {
+  hero: HTMLElement
+  stage: HTMLElement
+  monolith: HTMLElement
+  video: HTMLVideoElement
+  canvas: HTMLCanvasElement
+  isPausedByUser: () => boolean
+}
 
-  // React does not serialise `muted`; set it before any play() so autoplay is allowed.
+export function mountFilmRoom({
+  hero,
+  stage,
+  monolith,
+  video,
+  canvas,
+  isPausedByUser,
+}: FilmRoomElements) {
+  const reduced = prefersReducedMotion()
+  const ctx = canvas.getContext('2d')
+
+  // React does not serialize `muted`; set it before any play() so autoplay is allowed.
   video.muted = true
   video.defaultMuted = true
 
-  // The cut follows the same media query as the CSS frame, and swaps if the screen crosses it.
-  const wide = matchMedia(PROMO.wideQuery)
-  const pick = () => {
-    const cut = wide.matches ? PROMO.wide : PROMO.tall
+  // Select cut using PROMO.wideQuery (matches CSS aspect-ratio media query); downloads one version.
+  const wideMedia = matchMedia(PROMO.wideQuery)
+  const selectCut = () => {
+    const cut = wideMedia.matches ? PROMO.wide : PROMO.tall
     if (video.getAttribute('src') === cut.src) return
-    const playing = !video.paused
+    const wasPlaying = !video.paused
+    const prevTime = video.currentTime || 0
     video.poster = cut.poster
     video.src = cut.src
-    if (playing) video.play().catch(() => {})
+    if (prevTime > 0) {
+      video.addEventListener(
+        'loadedmetadata',
+        () => {
+          video.currentTime = Math.min(prevTime, video.duration || prevTime)
+        },
+        { once: true },
+      )
+    }
+    if (!reduced && !isPausedByUser() && (wasPlaying || video.readyState === 0)) {
+      video.play().catch(() => {})
+    }
   }
-  pick()
-  wide.addEventListener('change', pick)
+  selectCut()
+  wideMedia.addEventListener('change', selectCut)
 
-  // Tone probe: a 1×1 canvas read on the CPU, so the room canvas itself stays on the GPU.
-  const probe = document.createElement('canvas')
-  probe.width = probe.height = 1
-  const probeCtx = probe.getContext('2d', { willReadFrequently: true })
+  let canvasAvailable = Boolean(ctx) && !reduced
+  let heroVisible = true
+  let roomGeom: { W: number; H: number; x: number; y: number; w: number; h: number } | null = null
+  let roomRaf = 0
 
-  let g: { W: number; H: number; x: number; y: number; w: number; h: number } | null = null
-  let lastTone = 0
-  let visible = false
-  let raf = 0
-
-  // Draw the frame where the video sits, then stretch its outer strips to the room's edges.
-  const paint = () => {
-    if (!g || video.readyState < 2) return
-    const { W, H, x, y, w, h } = g
+  const paintRoom = () => {
+    if (!ctx || !canvasAvailable || !heroVisible || !roomGeom || video.readyState < 2) return
     const vw = video.videoWidth
     const vh = video.videoHeight
+    if (!vw || !vh) return
+    const { W, H, x, y, w, h } = roomGeom
     const r = x + w
     const b = y + h
-    const e = EDGE
-    ctx.imageSmoothingQuality = 'high'
-    ctx.drawImage(video, 0, 0, vw, vh, x, y, w, h)
-    ctx.drawImage(video, 0, 0, e, vh, 0, y, x, h)
-    ctx.drawImage(video, vw - e, 0, e, vh, r, y, W - r, h)
-    ctx.drawImage(video, 0, 0, vw, e, x, 0, w, y)
-    ctx.drawImage(video, 0, vh - e, vw, e, x, b, w, H - b)
-    ctx.drawImage(video, 0, 0, e, e, 0, 0, x, y)
-    ctx.drawImage(video, vw - e, 0, e, e, r, 0, W - r, y)
-    ctx.drawImage(video, 0, vh - e, e, e, 0, b, x, H - b)
-    ctx.drawImage(video, vw - e, vh - e, e, e, r, b, W - r, H - b)
-    const now = performance.now()
-    if (now - lastTone < 300) return
-    lastTone = now
-    if (!probeCtx) return
+    const e = Math.min(EDGE, vw, vh)
     try {
-      // The sound button sits near the frame's lower right; match its tone to what is behind it.
-      probeCtx.drawImage(video, vw * 0.85, vh * 0.85, vw * 0.1, vh * 0.1, 0, 0, 1, 1)
-      const [R = 0, G = 0, B = 0] = probeCtx.getImageData(0, 0, 1, 1).data
-      figure.dataset.tone = 0.2126 * R + 0.7152 * G + 0.0722 * B < 110 ? 'dark' : 'light'
-    } catch {}
+      ctx.imageSmoothingQuality = 'high'
+      ctx.drawImage(video, 0, 0, vw, vh, x, y, w, h)
+      if (x > 0) ctx.drawImage(video, 0, 0, e, vh, 0, y, x, h)
+      if (W > r) ctx.drawImage(video, vw - e, 0, e, vh, r, y, W - r, h)
+      if (y > 0) ctx.drawImage(video, 0, 0, vw, e, x, 0, w, y)
+      if (H > b) ctx.drawImage(video, 0, vh - e, vw, e, x, b, w, H - b)
+      if (x > 0 && y > 0) ctx.drawImage(video, 0, 0, e, e, 0, 0, x, y)
+      if (W > r && y > 0) ctx.drawImage(video, vw - e, 0, e, e, r, 0, W - r, y)
+      if (x > 0 && H > b) ctx.drawImage(video, 0, vh - e, e, e, 0, b, x, H - b)
+      if (W > r && H > b) ctx.drawImage(video, vw - e, vh - e, e, e, r, b, W - r, H - b)
+    } catch {
+      canvasAvailable = false
+      canvas.style.display = 'none'
+    }
   }
-  const layout = () => {
-    const s = section.getBoundingClientRect()
+
+  const layoutRoom = () => {
+    if (!canvasAvailable) return
+    const s = stage.getBoundingClientRect()
     const v = video.getBoundingClientRect()
-    if (!s.width) return
+    if (!s.width || !s.height) return
     const W = 48
     const H = Math.max(2, Math.round((W * s.height) / s.width))
     const k = W / s.width
-    room.width = W
-    room.height = H
-    g = { W, H, x: (v.left - s.left) * k, y: (v.top - s.top) * k, w: v.width * k, h: v.height * k }
-    paint()
-  }
-  const tick = () => {
-    if (!visible) return
-    if (!video.paused) paint()
-    raf = requestAnimationFrame(tick)
-  }
-
-  const ro = new ResizeObserver(layout)
-  ro.observe(section)
-  video.addEventListener('loadeddata', layout)
-  video.addEventListener('seeked', paint)
-  const roomIo = new IntersectionObserver(([e]) => {
-    const was = visible
-    visible = !!e?.isIntersecting
-    if (visible && !was) {
-      layout()
-      raf = requestAnimationFrame(tick)
+    canvas.width = W
+    canvas.height = H
+    roomGeom = {
+      W,
+      H,
+      x: (v.left - s.left) * k,
+      y: (v.top - s.top) * k,
+      w: v.width * k,
+      h: v.height * k,
     }
-  })
-  roomIo.observe(section)
+    paintRoom()
+  }
 
-  let playIo: IntersectionObserver | null = null
-  if (reduced) video.controls = true
-  else {
-    playIo = new IntersectionObserver(
-      ([e]) => (e?.isIntersecting ? video.play().catch(() => {}) : video.pause()),
-      { threshold: 0.3 },
-    )
-    playIo.observe(video)
+  const roomLoop = () => {
+    if (!heroVisible || !canvasAvailable) return
+    if (!video.paused) paintRoom()
+    roomRaf = requestAnimationFrame(roomLoop)
+  }
+
+  const ro = new ResizeObserver(layoutRoom)
+  ro.observe(stage)
+  video.addEventListener('loadeddata', layoutRoom)
+  video.addEventListener('seeked', paintRoom)
+
+  const io = new IntersectionObserver(
+    ([entry]) => {
+      heroVisible = Boolean(entry?.isIntersecting)
+      if (heroVisible) {
+        layoutRoom()
+        if (!reduced && video.paused && !isPausedByUser() && !video.ended) {
+          video.play().catch(() => {})
+        }
+        if (canvasAvailable) {
+          cancelAnimationFrame(roomRaf)
+          roomRaf = requestAnimationFrame(roomLoop)
+        }
+      } else {
+        cancelAnimationFrame(roomRaf)
+        if (!video.paused) video.pause()
+      }
+    },
+    { threshold: 0.15 },
+  )
+  io.observe(hero)
+
+  if (reduced) {
+    video.pause()
+    video.controls = true
+  }
+
+  // Scroll-driven subtle scale & corner radius shift on the hero video container
+  let scaleTicking = false
+  let scaleRaf = 0
+  const updateHeroScale = () => {
+    scaleTicking = false
+    if (!heroVisible) return
+    const rect = hero.getBoundingClientRect()
+    const p = Math.max(0, Math.min(1, -rect.top / Math.max(1, rect.height)))
+    const scale = 1 - p * 0.065
+    const radius = 16 + p * 10
+    monolith.style.transform = `scale(${scale.toFixed(4)})`
+    monolith.style.borderRadius = `${radius.toFixed(1)}px`
+  }
+  const onScroll = () => {
+    if (!scaleTicking && heroVisible) {
+      scaleTicking = true
+      scaleRaf = requestAnimationFrame(updateHeroScale)
+    }
+  }
+  if (!reduced) {
+    addEventListener('scroll', onScroll, { passive: true })
   }
 
   return () => {
-    visible = false
-    cancelAnimationFrame(raf)
-    wide.removeEventListener('change', pick)
+    heroVisible = false
+    cancelAnimationFrame(roomRaf)
+    cancelAnimationFrame(scaleRaf)
+    wideMedia.removeEventListener('change', selectCut)
     ro.disconnect()
-    roomIo.disconnect()
-    playIo?.disconnect()
-    video.removeEventListener('loadeddata', layout)
-    video.removeEventListener('seeked', paint)
+    io.disconnect()
+    video.removeEventListener('loadeddata', layoutRoom)
+    video.removeEventListener('seeked', paintRoom)
+    if (!reduced) {
+      removeEventListener('scroll', onScroll)
+      monolith.style.transform = ''
+      monolith.style.borderRadius = ''
+    }
   }
 }

@@ -13,17 +13,17 @@
  },
  "q": {
   "assist": {
-   "x": 333,
-   "y": 144
+   "x": 332,
+   "y": 219
   },
   "qScrollFrames": 31,
   "optPick": {
    "x": 195,
-   "y": 307
+   "y": 304
   },
   "optRight": {
    "x": 195,
-   "y": 672
+   "y": 664
   },
   "expFrames": 55
  }

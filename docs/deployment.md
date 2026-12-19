@@ -2,9 +2,9 @@
 
 ## 发布边界
 
-本项目在 GitHub Actions 中用 Node 构建 `dist/`（Vite + React，构建时预渲染），只发布 `dist/` 的内容，不发布 `promo/` 与 `prototypes/`；不构建 Server、不重启 Web/Worker，也不自动修改 Nginx。访问地址为 `https://mycontexta.com/`（Contexta）与 `https://mycontexta.com/studio/`（Edition Loom），旧地址 `/product` 由 Nginx 308 到 `/`。
+本项目在 GitHub Actions 中用 Node 构建 `dist/`（Vite + React，构建时预渲染），只发布 `dist/` 的内容；不构建 Server、不重启 Web/Worker，也不自动修改 Nginx。访问地址为 `https://mycontexta.com/`（综合入口）、`https://mycontexta.com/learn/`（Contexta 学习者页）与 `https://mycontexta.com/studio/`（Edition Loom），旧地址 `/product` 由 Nginx 308 到 `/`。
 
-Nginx 按 [Server 官网接入说明](../../contexta-server/docs/architecture/product-site-deployment.md)配置：`/`、`/studio/`、`/assets/`、`/media/` 与 favicon 从 `/srv/contexta/site/current/site/` 读取，`/product` 与 `/product/` 308 到 `/`。后续只更新静态版本，不 reload Nginx。
+Nginx 按 [Server 官网接入说明](../../contexta-server/docs/architecture/product-site-deployment.md)配置：`/`、`/learn/`、`/studio/`、`/assets/`、`/media/` 与 favicon 从 `/srv/contexta/site/current/site/` 读取，`/product` 与 `/product/` 308 到 `/`。新增 `/learn/` 需由管理员手动在 contexta-server 的官网 virtual host 中放行并同步配置；本仓库不改动 Nginx。后续普通页面更新只切换静态版本，不 reload Nginx。
 
 启用本仓库 `.github/workflows/deploy-site.yml` 后，`main` 的页面、源码、依赖或部署脚本变化会触发构建、校验和部署，也支持 Actions 页面手动执行。手动执行也只允许 `main`。部署并发串行，不中途取消正在上传的版本。首次接入完成前，使用 GitHub 自带的禁用工作流功能暂停发布，不再配置额外的启用变量。
 
@@ -14,7 +14,7 @@ Nginx 按 [Server 官网接入说明](../../contexta-server/docs/architecture/pr
 
 1. 管理员用日常管理密钥把新版 `scripts/receive-site.py` 与 `scripts/activate-site.py` 安装到 `/usr/local/libexec/contexta-site/`（见下文“部署公钥限制”）。
 2. 合并到 `main`，等工作流上传并切换到第一份 `site/` 版本。
-3. 立即同步 contexta-server `deploy/nginx/contexta.conf` 的官网 virtual host，`sudo nginx -t` 后 reload，验证 `/`、`/studio/`、资源、宣传片与 `/product` 跳转。
+3. 立即同步 contexta-server `deploy/nginx/contexta.conf` 的官网 virtual host，`sudo nginx -t` 后 reload，验证 `/`、`/learn/`、`/studio/`、资源、宣传片与 `/product` 跳转。
 
 回退到切换前的版本时，需要同时恢复旧版 Nginx 配置与旧版脚本。
 
@@ -89,8 +89,8 @@ gh workflow run deploy-site.yml --ref main --repo Olsondy/contexta-site
 
 ## 日常修改
 
-1. 修改 `src/` 或页面 HTML，用 `pnpm dev` 本地预览。中文文案变化时，先运行 `./scripts/subset-fonts.sh`，把生成的字体子集一并提交；CI 不依赖相邻 Client 仓库完整字体，也不会自动补字。宣传片换片时运行 `./scripts/promo-web.sh <竖版.mp4> <横版.mp4>`。
-2. 运行 `pnpm build && python3 scripts/package-site.py` 校验发布内容：两页必须存在且已预渲染，HTML/CSS 引用的文件必须都在 `dist/` 内，文件类型限于页面、脚本、样式、字体、图片和 MP4，压缩归档不超过 32 MiB。
+1. 修改 `src/` 或页面 HTML，用 `pnpm dev` 本地预览。宣传片换片时，用 contexta-resources 里的新成片运行 `./scripts/promo-web.sh <竖版.mp4> <横版.mp4>`。
+2. 运行 `pnpm build && python3 scripts/package-site.py` 校验发布内容：三页必须存在且已预渲染，HTML/CSS 引用的文件必须都在 `dist/` 内，文件类型限于页面、脚本、样式、字体、图片和 MP4，压缩归档不超过 32 MiB。
 3. 提交推送 `main`，查看 Actions 的构建、校验和部署结果。只改文档或宣传短片源码不会自动部署；需要时可手动触发。
 
 工作流不使用 `git archive` 打包整个仓库，只打包经过校验的 `dist/`。版本名由完整 commit SHA、run ID 和 attempt 组成。`deploy-site.sh` 通过一次 SSH 把静态归档发送给固定接收脚本，不上传或执行客户端提供的代码。远端核对 SHA-256 和归档路径，拒绝越界文件、链接、重复成员及缺少必要文件的归档，上传或校验失败不会改变当前指针。
@@ -104,6 +104,7 @@ gh workflow run deploy-site.yml --ref main --repo Olsondy/contexta-site
 │   ├── release.txt                   commit/run 与归档 SHA-256
 │   └── site/
 │       ├── index.html                /
+│       ├── learn/index.html          /learn/
 │       ├── studio/index.html         /studio/
 │       ├── assets/                   带哈希的 JS/CSS/字体
 │       ├── media/                    网页版宣传片与封面

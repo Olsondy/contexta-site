@@ -1,10 +1,10 @@
 # Design System: mycontexta.com
 
-两页共用一套外壳：`/` 是 Contexta 学习者页，`/studio/` 是 Edition Loom 介绍页。外壳令牌、顶栏、按钮、入口与页脚在 `src/shared/site.css`；各页只增加自己的段落与强调色。
+三页共用一套外壳：`/` 是综合入口，`/learn/` 是 Contexta 学习者页，`/studio/` 是 Edition Loom 介绍页。外壳令牌、顶栏、按钮、入口与页脚在 `src/shared/site.css`；各页只增加自己的段落与强调色。
 
 ## 场景与明暗
 
-深色、浅色两套主题。默认跟随系统 `prefers-color-scheme`；顶栏按钮可手动切换，选择存在 `localStorage`（`ctxa-theme`，两页共用），页面 `<head>` 内联脚本在渲染前确定主题，避免闪烁。手动切换时用 View Transitions API：新主题以按钮为圆心、0.65 秒圆形扩散铺满整屏；不支持该 API 或开启减少动态效果时直接切换。
+深色、浅色两套主题。默认跟随系统 `prefers-color-scheme`；顶栏按钮可手动切换，选择存在 `localStorage`（`ctxa-theme`，三页共用），页面 `<head>` 内联脚本在渲染前确定主题，避免闪烁。手动切换时用 View Transitions API：新主题以按钮为圆心、0.65 秒圆形扩散铺满整屏；不支持该 API 或开启减少动态效果时直接切换。
 
 ## 颜色
 
@@ -13,27 +13,31 @@
 | ground / ground-2 | `#1c1f1c` / `#252825` | `#f1f2f0` / `#e7eae7` | 页面底色 / 卡片面 |
 | ink / ink-2 / ink-3 | `#f3f4ef` / `#c7cbc4` / `#8f968d` | `#252825` / `#555a55` / `#7c827b` | 正文三级 |
 | line | `#3d423d` | `#c9cec9` | 分隔线 |
-| brass（Contexta） | `#d4b572` | `#8c6d28` | 小程序黄铜：`/` 的 accent |
+| brass（Contexta） | `#d4b572` | `#8c6d28` | 小程序黄铜：`/` 与 `/learn/` 的 accent |
 | loom（Edition Loom） | `#9a90ba` | `#584e78` | 管理端墨紫：`/studio/` 的 accent |
 | on-accent | `#1c1f1c` | `#ffffff` | 主按钮文字，两种强调色共用 |
 | ok / bad | `#7bc7a4` / `#e0a095` | `#397c5f` / `#a44c42` | 作答对错、退回修改 |
 
-中性色取自小程序的灰绿系（`contexta-client` 的 `tokens.css`）；`/` 学习者页为与宣传片纸面无缝衔接，在 `src/contexta/contexta.css` 中将浅色底微调为 `#fcfbf8` / `#f2f0ea`、深色底为 `#181b18` / `#222522`。两页外壳一致，只切换 `--accent`（`/` 用 brass，`/studio/` 用 loom）与顶栏 Logo：Contexta 用圆环字标，Edition Loom 用管理端同款「内容收纳盒」图标（`src/assets/edition-loom-mark.webp`，favicon 为 `public/edition-loom.png`）。另一个产品的颜色只出现在指向它的链接上（如首页「了解 Edition Loom 内容工作台」的下划线、`/studio/`「了解 Contexta」的悬停色）。
+中性色取自小程序的灰绿系（`contexta-client` 的 `tokens.css`）；`/learn/` 学习者页为与宣传片纸面无缝衔接，在 `src/contexta/contexta.css` 中将浅色底微调为 `#fcfbf8` / `#f2f0ea`、深色底为 `#181b18` / `#222522`。三页外壳一致，按页面切换 `--accent`（`/` 与 `/learn/` 用 brass，`/studio/` 用 loom）与顶栏 Logo：Contexta 用圆环字标，Edition Loom 用管理端同款「内容收纳盒」图标（`src/assets/edition-loom-mark.webp`，favicon 为 `public/edition-loom.png`）。`/learn/` 与 `/studio/` 中，另一个产品的颜色只出现在指向它的链接上（如 `/learn/`「了解 Edition Loom 内容工作台」的下划线、`/studio/`「了解 Contexta」的悬停色）。
 
 强调色集中在目标词、主操作与状态上，不铺大面积色块。
 
 ## 字体
 
-- 中文标题与说明：仓耳渔阳体 400/700（按页面用字子集化，`scripts/subset-fonts.sh`）。
+- 中文标题与说明：仓耳渔阳体 400/700（从 `assets.mycontexta.com/fonts/` 加载完整字体）。
 - 英文单词、例句与 UI：Satoshi 400–900。
 - 品牌字标：Jaldi 700，`letter-spacing: 0.04em`。
 - 标题用 `clamp()` 流体字号；正文类文字（步骤说明、审核行、义项译文、选项与理由等）不小于 16px。
 
 ## 布局
 
-内容左右留白为 `--side`：`/studio/` 收在 1440px 内，`/` 收在 1380px 内居中。段落之间用大留白和 1px 分隔线分节，不用卡片网格。
+内容左右留白为 `--side`：`/studio/` 收在 1440px 内，`/learn/` 收在 1380px 内居中。段落之间用大留白和 1px 分隔线分节，不用卡片网格。
 
-## `/` Contexta
+## `/` 综合入口
+
+首屏以 Edition Loom 三步流程、汇入手机的光弧与光点、浅色／深色实机截图切换及语境助手入口为一组，手机端改为纵向排列。随后是单栏试一题、Edition Loom 简介与收尾双入口，复用共用顶栏和页脚。
+
+## `/learn/` Contexta
 
 1. **视频首屏（Cinema Hero）**：宣传片直接作为首屏主角。默认静音循环前 17.7 秒钩子，点击「开启声音，看完整 60s」进入有声完整放映；配备可点击/键盘拖拽的进度条、时间显示与暂停按钮。背景为低分辨率实时边缘采样画布（`src/contexta/film-room.ts`），把成片四边色彩向外延展；深色主题下放映框保持影片浅底并硬边分界。宽屏（`PROMO.wideQuery`：≥861px 且宽高比 ≥1:1）播横版 16:9，手机与竖屏播竖版 9:16，页面只下载当前匹配的一版。视频下方紧接 h1「把单词放回语境里。」与「试一题」跳转；离开视野即暂停并停止画布绘制。减少动态效果时不自动播放，显示原生控件。
 2. **试一题**：两道来自片中 `deposit` 的真实语境题（实验沉积 / 仪器押金），支持中文辅助、直接查看答案、原文依据高亮、逐项理由、正确项关键点与最强迷惑项辨析、重新作答与换题；作答后出现可展开的「deposit 的 4 个意思」义项区块（复用 `src/content/words.ts` 数据），并标注当前题义项。
@@ -56,7 +60,7 @@
 
 ## 动效原则
 
-- 每个动效都服务于阅读节奏与产品表达：`/` 由 `src/contexta/motion.ts` 驱动（Lenis 仅滚轮/触控板阻尼滚动 + GSAP ScrollTrigger），涵盖顶栏阅读进度线、锚点平滑跳转、首屏舞台与 h1 逐字升起、各段标题按行遮罩升起、答题与义项区块展开、手机随滚动放大、步骤高亮滑块与截图落位、结尾回扣句逐词变亮及 `deposit` 认出后变绿下划线；`/studio/` 工作台演示随视野进入播放，离开视野停止。
+- 每个动效都服务于阅读节奏与产品表达：`/` 的光弧与光点随视野进入绘制、离开停止；`/learn/` 由 `src/contexta/motion.ts` 驱动（Lenis 仅滚轮/触控板阻尼滚动 + GSAP ScrollTrigger），涵盖顶栏阅读进度线、锚点平滑跳转、首屏舞台与 h1 逐字升起、各段标题按行遮罩升起、答题与义项区块展开、手机随滚动放大、步骤高亮滑块与截图落位、结尾回扣句逐词变亮及 `deposit` 认出后变绿下划线；`/studio/` 工作台演示随视野进入播放，离开视野停止。
 - 预渲染静态 HTML 在 JS 执行前保持完整可见，入场初始态只在浏览器接管后由 JS 施加；动效模块挂在组件 effect 中，卸载时完整清理 ScrollTrigger、Lenis 与 Observer。
 - `prefers-reduced-motion: reduce` 下全部关闭滚动阻尼、入场动画与视频自动播放，内容直接完整呈现，交互（答题、五步切换、日夜对比、主题切换）均正常可用。
 

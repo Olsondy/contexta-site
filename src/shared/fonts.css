@@ -1,42 +1,44 @@
+/* Fonts are licensed for Contexta's own products and are not kept in this public repo;
+   assets.mycontexta.com serves them with CORS limited to Contexta origins. */
 @font-face {
   font-family: "Tsanger YuYang";
-  src: url("../fonts/tsanger-yuyang-400.subset.woff2") format("woff2");
+  src: url("https://assets.mycontexta.com/fonts/tsanger-yuyang-W02-400.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: "Tsanger YuYang";
-  src: url("../fonts/tsanger-yuyang-700.subset.woff2") format("woff2");
+  src: url("https://assets.mycontexta.com/fonts/tsanger-yuyang-W05-700.woff2") format("woff2");
   font-weight: 700;
   font-display: swap;
 }
 @font-face {
   font-family: "Satoshi";
-  src: url("../fonts/satoshi-latin-400-normal.woff2") format("woff2");
+  src: url("https://assets.mycontexta.com/fonts/satoshi-latin-400-normal.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: "Satoshi";
-  src: url("../fonts/satoshi-latin-500-normal.woff2") format("woff2");
+  src: url("https://assets.mycontexta.com/fonts/satoshi-latin-500-normal.woff2") format("woff2");
   font-weight: 500;
   font-display: swap;
 }
 @font-face {
   font-family: "Satoshi";
-  src: url("../fonts/satoshi-latin-700-normal.woff2") format("woff2");
+  src: url("https://assets.mycontexta.com/fonts/satoshi-latin-700-normal.woff2") format("woff2");
   font-weight: 700;
   font-display: swap;
 }
 @font-face {
   font-family: "Satoshi";
-  src: url("../fonts/satoshi-latin-900-normal.woff2") format("woff2");
+  src: url("https://assets.mycontexta.com/fonts/satoshi-latin-900-normal.woff2") format("woff2");
   font-weight: 900;
   font-display: swap;
 }
 @font-face {
   font-family: "Jaldi";
-  src: url("../fonts/jaldi-latin-700-normal.woff2") format("woff2");
+  src: url("https://assets.mycontexta.com/fonts/jaldi-latin-700-normal.woff2") format("woff2");
   font-weight: 700;
   font-display: swap;
 }

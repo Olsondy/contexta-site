@@ -69,8 +69,6 @@
 }
 
 :root {
-  --side: clamp(20px, 4.8vw, 72px);
-  --max: 1380px;
   --font-cn:
     "Tsanger YuYang", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont,
     sans-serif;
@@ -195,7 +193,7 @@ header.ctx-top .nav {
   align-items: center;
   gap: 1.75rem;
   font-family: var(--font-sans);
-  font-size: 0.92rem;
+  font-size: var(--text-nav);
 }
 
 header.ctx-top .nav a {
@@ -283,7 +281,7 @@ header.ctx-top .theme:hover {
   border-radius: 999px;
   border: 1px solid transparent;
   font-family: inherit;
-  font-size: 0.94rem;
+  font-size: var(--text-ui);
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
@@ -320,7 +318,7 @@ header.ctx-top .theme:hover {
 
 header.ctx-top .top-cta {
   min-height: 42px;
-  font-size: 0.9rem;
+  font-size: var(--text-cta-sm);
 }
 
 /* =========================================================================
@@ -612,7 +610,7 @@ html[data-theme="dark"] .monolith {
 .hero-claim {
   margin: 0;
   font-family: var(--font-cn);
-  font-size: clamp(1.75rem, 3vw, 2.65rem);
+  font-size: var(--text-hero-claim);
   font-weight: 700;
   line-height: 1.16;
   letter-spacing: -0.015em;
@@ -625,7 +623,7 @@ html[data-theme="dark"] .monolith {
   gap: 6px;
   color: var(--ink-2);
   text-decoration: none;
-  font-size: 0.94rem;
+  font-size: var(--text-ui);
   font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;
@@ -657,14 +655,14 @@ section.band#editorial {
 section.band h2 {
   margin: 0;
   font-family: var(--font-cn);
-  font-size: clamp(2rem, 3.8vw, 3.3rem);
+  font-size: var(--text-h2);
   font-weight: 700;
   line-height: 1.14;
   letter-spacing: -0.02em;
 }
 
 .sample-tag {
-  font-size: 0.82rem;
+  font-size: var(--text-meta);
   color: var(--ink-3);
   font-weight: 500;
   white-space: nowrap;
@@ -1168,7 +1166,7 @@ html[data-theme="dark"]:not(.motion-on) .loop-step[aria-selected="true"] {
   display: grid;
   place-items: center;
   font-family: var(--font-en);
-  font-size: 0.78rem;
+  font-size: var(--text-step-no);
   font-weight: 700;
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
@@ -1191,7 +1189,7 @@ html[data-theme="dark"]:not(.motion-on) .loop-step[aria-selected="true"] {
 
 .step-title {
   display: block;
-  font-size: 1.14rem;
+  font-size: var(--text-step-title);
   font-weight: 700;
   letter-spacing: -0.015em;
   color: var(--ink-2);
@@ -1206,7 +1204,7 @@ html[data-theme="dark"]:not(.motion-on) .loop-step[aria-selected="true"] {
 .step-desc {
   display: block;
   margin-top: 0.3rem;
-  font-size: 1rem;
+  font-size: var(--text-body);
   color: var(--ink-3);
   transition: color 0.25s var(--ease);
 }
@@ -1453,7 +1451,7 @@ html[data-theme="dark"]:not(.motion-on) .loop-step[aria-selected="true"] {
 }
 
 .entry-label {
-  font-size: 0.88rem;
+  font-size: var(--text-sm);
   font-weight: 700;
   color: var(--accent);
 }
@@ -1465,7 +1463,7 @@ html[data-theme="dark"]:not(.motion-on) .loop-step[aria-selected="true"] {
 .mp-name {
   margin: 0.5rem 0 1.2rem;
   font-family: var(--font-cn);
-  font-size: clamp(1.8rem, 3.4vw, 2.9rem);
+  font-size: var(--text-entry-title);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -1534,7 +1532,7 @@ footer.site-foot {
   margin-top: 0;
   border-top: 0;
   padding: 1.9rem 0 3rem;
-  font-size: 0.88rem;
+  font-size: var(--text-sm);
   color: var(--ink-3);
   align-items: center;
 }
@@ -1542,14 +1540,20 @@ footer.site-foot {
 footer.site-foot .brand {
   font-family: var(--font-brand);
   font-size: 1rem;
+  line-height: 1;
   color: var(--ink);
-  gap: 0.55rem;
+  gap: 0.5rem;
+}
+
+footer.site-foot .brand .brand-cn {
+  font-size: 0.86rem;
 }
 
 footer.site-foot .brand .mark {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   color: var(--accent);
+  flex: none;
 }
 
 footer.site-foot a:hover {
@@ -1616,8 +1620,8 @@ footer.site-foot a:hover {
     height: 24px;
   }
 
-  .brand-sep,
-  .brand-cn {
+  header.ctx-top .brand-sep,
+  header.ctx-top .brand-cn {
     display: none;
   }
 
@@ -1647,7 +1651,7 @@ footer.site-foot a:hover {
   }
 
   .hero-claim {
-    font-size: 1.42rem;
+    font-size: var(--text-hero-claim-sm);
   }
 
   .hero-jump {

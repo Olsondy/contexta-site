@@ -8,7 +8,8 @@
 
 | 页面 | 路径 |
 | --- | --- |
-| 语境助手（学习者） | [`/`](https://mycontexta.com/) |
+| 综合入口 | [`/`](https://mycontexta.com/) |
+| 语境助手（学习者） | [`/learn/`](https://mycontexta.com/learn/) |
 | Edition Loom | [`/studio/`](https://mycontexta.com/studio/) |
 
 ## 技术栈
@@ -21,7 +22,7 @@ Vite、React 19、TypeScript。
 
 ```bash
 pnpm install
-pnpm dev       # http://127.0.0.1:5173（/ 与 /studio/）
+pnpm dev       # http://127.0.0.1:5173（/、/learn/ 与 /studio/）
 pnpm build     # 类型检查、构建并预渲染到 dist/
 pnpm preview   # 预览 dist/
 pnpm check     # Biome 格式与 Lint 检查
@@ -31,18 +32,15 @@ pnpm check     # Biome 格式与 Lint 检查
 
 | 路径 | 内容 |
 | --- | --- |
-| `index.html`、`studio/index.html` | 两个页面的 HTML 入口 |
-| `src/contexta/`、`src/studio/` | 两个页面各自的组件、样式与动效 |
+| `index.html`、`learn/index.html`、`studio/index.html` | 三个页面的 HTML 入口 |
+| `src/home/`、`src/contexta/`、`src/studio/` | 三个页面各自的组件、样式与动效 |
 | `src/shared/` | 共用外壳：设计令牌、字体、顶栏、页脚、主题切换、Logo |
 | `src/content/` | 示例词卡与站点配置（小程序名称、入口链接、宣传片） |
 | `public/` | 原样发布的文件：favicon 与网页版宣传片 |
-| `scripts/` | 预渲染、字体子集、宣传片转码、打包与部署脚本 |
-| `promo/` | 宣传短片源码与成片，按版本分目录（不发布） |
-| `prototypes/` | 设计方向原型（不发布） |
+| `scripts/` | 预渲染、宣传片转码、打包与部署脚本 |
 
 ## 文档
 
 - [docs/deployment.md](docs/deployment.md)：构建、打包与 `main` 分支自动部署
 - [PRODUCT.md](PRODUCT.md)：官网对产品可以说什么、不能说什么
 - [DESIGN.md](DESIGN.md)：视觉系统与页面结构
-- [promo/README.md](promo/README.md)：宣传短片与制作方法

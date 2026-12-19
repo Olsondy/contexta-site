@@ -8,8 +8,8 @@ import re
 import tarfile
 from urllib.parse import unquote, urlsplit
 
-# Pages every release must carry; Nginx serves / and /studio/ from these.
-REQUIRED = ("index.html", "studio/index.html")
+# Pages every release must carry; Nginx serves /, /learn/, and /studio/ from these.
+REQUIRED = ("index.html", "learn/index.html", "studio/index.html")
 # Mirrors activate-site.py: anything else in dist/ blocks the release.
 ALLOWED_SUFFIXES = {".html", ".js", ".css", ".woff2", ".svg", ".png", ".jpg", ".webp", ".mp4", ".txt"}
 # Keep the compressed upload under the receiver's budget (receive-site.py).
@@ -34,7 +34,7 @@ def resolve(dist, source, url):
     path = unquote(parsed.path)
     base = dist if path.startswith("/") else source.parent
     target = (base / path.lstrip("/")).resolve()
-    # Directory URLs (/, /studio/) are served by their index.html.
+    # Directory URLs (/, /learn/, /studio/) are served by their index.html.
     return target / "index.html" if path.endswith("/") else target
 
 

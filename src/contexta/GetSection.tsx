@@ -1,7 +1,8 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { Fragment } from 'react'
 import { H5_LINK, MINIPROGRAM_CODE, MINIPROGRAM_LINK, MINIPROGRAM_NAME } from '../content/site'
 import { Footer } from '../shared/Footer'
 import { ContextaMark } from '../shared/marks'
+import { useCopyMiniprogramName } from '../shared/useCopyMiniprogramName'
 
 const CALLBACK_WORDS: ReadonlyArray<{ id: string; text: string; target?: boolean }> = [
   { id: 'look', text: 'Look' },
@@ -15,24 +16,7 @@ const CALLBACK_WORDS: ReadonlyArray<{ id: string; text: string; target?: boolean
 ]
 
 export function GetSection() {
-  const [feedback, setFeedback] = useState('')
-  const timerRef = useRef(0)
-  useEffect(() => () => clearTimeout(timerRef.current), [])
-
-  const copyName = async () => {
-    let ok = false
-    try {
-      await navigator.clipboard.writeText(MINIPROGRAM_NAME)
-      ok = true
-    } catch {}
-    setFeedback(
-      ok
-        ? `已复制「${MINIPROGRAM_NAME}」，打开微信搜索即可进入。`
-        : `请手动复制完整登记名：${MINIPROGRAM_NAME}`,
-    )
-    clearTimeout(timerRef.current)
-    timerRef.current = window.setTimeout(() => setFeedback(''), 3200)
-  }
+  const { copyName, feedback } = useCopyMiniprogramName()
 
   return (
     <>
@@ -126,15 +110,18 @@ export function GetSection() {
         <div className="wrap">
           <Footer
             className="site-foot"
+            brandHref="/"
             brand={
               <>
                 <ContextaMark />
-                <span>Contexta｜语境助手</span>
+                <span>Contexta</span>
+                <span className="brand-sep" aria-hidden="true">
+                  |
+                </span>
+                <span className="brand-cn">语境助手</span>
               </>
             }
-          >
-            <a href="/studio/">Edition Loom</a>
-          </Footer>
+          />
         </div>
       </div>
     </>

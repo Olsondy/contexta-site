@@ -19,6 +19,7 @@ export function App() {
         className="ctx-top"
         id="topbar"
         label="Contexta 首页"
+        brandHref="/"
         brand={
           <>
             <ContextaMark />

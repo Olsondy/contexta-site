@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Vite + React 构建的静态多页（`/` 为 Contexta 学习者页，`/studio/` 为 Edition Loom 介绍页），构建时预渲染为完整 HTML，任意静态托管可部署。
+Vite + React 构建的静态多页（`/` 为综合入口，`/learn/` 为 Contexta 学习者页，`/studio/` 为 Edition Loom 介绍页），构建时预渲染为完整 HTML，任意静态托管可部署。
 
 ## Users
 
@@ -57,14 +57,14 @@ Vite + React 构建的静态多页（`/` 为 Contexta 学习者页，`/studio/` 
 ## Brand Commitments
 
 - 英文品牌 `Contexta`（仅首字母大写）。中文产品名当前为“语境助手”，首次完整呈现使用 `Contexta｜语境助手`。
-- 产品名：因所在地区对个体户主体名称的登记要求，“奥尔森迪”是小程序名称必带的主体名前缀，当前完整名称为“奥尔森迪语境助手”，2026 年内已无改名次数。官网品牌展示使用 `Contexta｜语境助手`；微信搜索、复制名称和小程序打开说明使用完整登记名“奥尔森迪语境助手”。用户计划后续改为“奥尔森迪语境自修”；以小程序实际改名为切换时点，届时同步官网品牌“语境自修”与完整入口名，不提前更名，也不移除主体名前缀。更新后重新生成字体子集。
+- 产品名：因所在地区对个体户主体名称的登记要求，“奥尔森迪”是小程序名称必带的主体名前缀，当前完整名称为“奥尔森迪语境助手”，2026 年内已无改名次数。官网品牌展示使用 `Contexta｜语境助手`；微信搜索、复制名称和小程序打开说明使用完整登记名“奥尔森迪语境助手”。用户计划后续改为“奥尔森迪语境自修”；以小程序实际改名为切换时点，届时同步官网品牌“语境自修”与完整入口名，不提前更名，也不移除主体名前缀。
 - Logo 固定为“语境透镜”（`src/shared/marks.tsx` 的 `ContextaMark`，来源 `contexta-client/src/static/contexta-mark-context-lens.svg`），不重绘。
 - 文案清晰、直接、可信，不写成半成品口吻，也不过度介绍细节。只有网页版入口在上线前可以标注“敬请期待”。
 - 雅思与托福只作为用途示例，产品上位定位是多词本英语语境练习。
 
 ## Evidence on Hand
 
-- 品牌 Logo 与字体：`contexta-client/src/static/`、`contexta-client/resources/fonts/full/`（Satoshi、Jaldi、仓耳渔阳体）。
+- 品牌 Logo：`contexta-client/src/static/`；字体（Satoshi、Jaldi、仓耳渔阳体）由 `assets.mycontexta.com/fonts/` 提供。
 - 小程序的真实界面结构与设计令牌：`contexta-client/DESIGN.md`、`contexta-client/src/styles/tokens.css`。
 - 2026-11-06 client 已快进同步至 `dfd89ed`，并核对源码：`src/pages/index.vue` 的词卡语境阅读、`src/pages/saved/index.vue` 的收藏与对应词本入口、`src/pages/session/index.vue` 的回看与复习，以及 `src/components/ctxa/SessionCompletionDialog.vue` 的学习收获。音频、三项目标、伙伴形态与新版勋章文档仍有真实环境／真机待验收项，本轮不新增这些能力的上线承诺。客户端文档中的未来中文名不覆盖本仓库当前微信登记名称。
 - 官网手机演示按当前 `tokens.css` 的黄铜金配色、三层叠卡、悬浮导航／答题操作栏、独立深入解析、学习收获弹窗和今日页结构呈现。construction 示例及 building / repair / destruction / design 选项来自 `src/domain/learning-content.ts`；fixture 仅作明确标识的功能演示，不作为生产内容发布或奖励规则证明。今日页展示原有题数目标模式，所有进度、耗时和 XP／积分均为演示数值。

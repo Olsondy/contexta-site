@@ -35,6 +35,7 @@ class DeploymentTests(unittest.TestCase):
         archive = self.root / "incoming" / f"{release}.tar.gz"
         entries = {
             "site/index.html": f"version {version}".encode(),
+            "site/learn/index.html": b"learn",
             "site/studio/index.html": b"studio",
             "site/assets/contexta-abc123.js": b"'use strict'",
         }
@@ -55,6 +56,7 @@ class DeploymentTests(unittest.TestCase):
         self.activate(first)
         self.assertFalse(first[0].exists())
         self.assertEqual((self.root / "current/site/index.html").read_text(), "version 1")
+        self.assertEqual((self.root / "current/site/learn/index.html").read_text(), "learn")
         self.activate(self.archive(2))
         self.assertEqual((self.root / "current/site/index.html").read_text(), "version 2")
         self.assertEqual((self.root / "releases" / first[1] / "site/index.html").read_text(), "version 1")
@@ -101,29 +103,37 @@ class DeploymentTests(unittest.TestCase):
 
     def test_packager_accepts_built_site(self):
         dist = self.dist({
-            "index.html": '<link href="/assets/a.css" rel="stylesheet"><a href="/studio/">s</a><video poster="/media/p.jpg"></video>',
-            "studio/index.html": '<a href="/">c</a><script src="/assets/b.js"></script>',
+            "index.html": '<link href="/assets/a.css" rel="stylesheet"><a href="/learn/">l</a><a href="/studio/">s</a>',
+            "learn/index.html": '<a href="/">c</a><video poster="/media/p.jpg"></video>',
+            "studio/index.html": '<a href="/learn/">l</a><script src="/assets/b.js"></script>',
             "assets/a.css": '@font-face { src: url("/assets/f.woff2") }',
             "assets/b.js": "'use strict'",
             "assets/f.woff2": "font",
             "media/p.jpg": "jpg",
         })
-        self.assertEqual(len(package.validate(dist)), 6)
+        self.assertEqual(len(package.validate(dist)), 7)
+
+    def test_packager_requires_learner_page(self):
+        dist = self.dist({"index.html": "c", "studio/index.html": "s"})
+        with self.assertRaisesRegex(ValueError, "Required file missing or empty: dist/learn/index.html"):
+            package.validate(dist)
 
     def test_packager_rejects_missing_assets(self):
-        dist = self.dist({"index.html": '<img src="/assets/missing.png">', "studio/index.html": "studio"})
+        dist = self.dist({"index.html": '<img src="/assets/missing.png">', "learn/index.html": "learn", "studio/index.html": "studio"})
         with self.assertRaisesRegex(ValueError, "Missing reference"):
             package.validate(dist)
 
     def test_packager_rejects_pages_that_were_not_prerendered(self):
-        dist = self.dist({"index.html": '<div id="root"><!--app--></div>', "studio/index.html": "studio"})
-        with self.assertRaisesRegex(ValueError, "not prerendered"):
-            package.validate(dist)
+        for page in package.REQUIRED:
+            with self.subTest(page=page):
+                dist = self.dist({name: '<div id="root"><!--app--></div>' if name == page else "content" for name in package.REQUIRED})
+                with self.assertRaisesRegex(ValueError, f"dist/{page} was not prerendered"):
+                    package.validate(dist)
 
     def test_packager_rejects_unexpected_files(self):
         for name in ("assets/.env", "assets/tool.sh"):
             with self.subTest(name=name):
-                dist = self.dist({"index.html": "c", "studio/index.html": "s", name: "x"})
+                dist = self.dist({"index.html": "c", "learn/index.html": "l", "studio/index.html": "s", name: "x"})
                 with self.assertRaises(ValueError):
                     package.validate(dist)
                 (dist / name).unlink()

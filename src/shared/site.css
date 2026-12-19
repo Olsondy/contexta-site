@@ -40,8 +40,23 @@
   --en: "Satoshi", "Tsanger YuYang", system-ui, sans-serif;
   --gutter: clamp(20px, 5vw, 80px);
   --measure: 1440px;
-  --side: max(var(--gutter), calc((100% - var(--measure)) / 2));
+  --max: 1380px;
+  --side: clamp(20px, 4.8vw, 72px);
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Shared typography scale across / and /studio/ (1rem = 16px) */
+  --text-step-no: 0.78rem;
+  --text-meta: 0.82rem;
+  --text-sm: 0.88rem;
+  --text-cta-sm: 0.9rem;
+  --text-nav: 0.92rem;
+  --text-ui: 0.94rem;
+  --text-body: 1rem;
+  --text-step-title: 1.14rem;
+  --text-hero-claim: clamp(1.75rem, 3vw, 2.65rem);
+  --text-hero-claim-sm: 1.42rem;
+  --text-h2: clamp(2rem, 3.8vw, 3.3rem);
+  --text-entry-title: clamp(1.8rem, 3.4vw, 2.9rem);
 }
 * {
   box-sizing: border-box;

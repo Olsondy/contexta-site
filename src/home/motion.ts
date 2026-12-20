@@ -1,5 +1,8 @@
 type Point = { x: number; y: number }
 
+const INTRO_SECONDS = 1.9
+const easeOut = (t: number) => 1 - (1 - t) ** 3
+
 type Geometry = {
   width: number
   height: number
@@ -16,14 +19,15 @@ function drawLens(
   brass: string,
   time: number,
   step: number,
+  intro: number,
 ) {
   const { width, height, mobile, center, start, end, scale } = geometry
   const { x: cx, y: cy } = center
   ctx.clearRect(0, 0, width, height)
 
   const halo = ctx.createRadialGradient(cx, cy, 14, cx, cy, width * (mobile ? 0.72 : 0.35))
-  halo.addColorStop(0, `color-mix(in srgb, ${brass} 19%, transparent)`)
-  halo.addColorStop(0.55, `color-mix(in srgb, ${brass} 5%, transparent)`)
+  halo.addColorStop(0, `color-mix(in srgb, ${brass} ${(19 * intro).toFixed(1)}%, transparent)`)
+  halo.addColorStop(0.55, `color-mix(in srgb, ${brass} ${(5 * intro).toFixed(1)}%, transparent)`)
   halo.addColorStop(1, 'transparent')
   ctx.fillStyle = halo
   ctx.fillRect(0, 0, width, height)
@@ -43,25 +47,56 @@ function drawLens(
 
   ctx.strokeStyle = brass
   ctx.lineWidth = 1.1
-  for (const arc of arcs) {
+  // Intro: arcs sweep open one after another, then the stream draws toward the device.
+  const stage = (from: number, to: number) => Math.min(1, Math.max(0, (intro - from) / (to - from)))
+  for (const [index, arc] of arcs.entries()) {
+    const reveal = easeOut(stage(index * 0.12, 0.55 + index * 0.12))
+    if (reveal <= 0) continue
     const rotation = arc.start + time * arc.drift
     ctx.globalAlpha = arc.opacity
     ctx.beginPath()
-    ctx.arc(cx, cy, arc.radius * scale, rotation, rotation + arc.span)
+    ctx.arc(
+      cx,
+      cy,
+      arc.radius * scale * (0.9 + reveal * 0.1),
+      rotation,
+      rotation + arc.span * reveal,
+    )
     ctx.stroke()
+  }
+  const streamReveal = easeOut(stage(0.4, 0.85))
+  const dotReveal = stage(0.75, 1)
+  if (streamReveal <= 0) {
+    ctx.globalAlpha = 1
+    return
   }
 
   // Optical stream from the editorial steps to the edge of the real device.
   const destination = { x: end.x, y: end.y + (mobile ? 0 : (step - 1) * 14) }
+
   const control = {
     x: (start.x + destination.x) / 2,
     y: (start.y + destination.y) / 2 - (mobile ? 0 : 16),
   }
   ctx.globalAlpha = 0.36
   ctx.setLineDash(mobile ? [2.5, 3.5] : [4, 5])
+  const pointAt = (t: number) => {
+    const inv = 1 - t
+    return {
+      x: inv * inv * start.x + 2 * inv * t * control.x + t * t * destination.x,
+      y: inv * inv * start.y + 2 * inv * t * control.y + t * t * destination.y,
+    }
+  }
   ctx.beginPath()
   ctx.moveTo(start.x, start.y)
-  ctx.quadraticCurveTo(control.x, control.y, destination.x, destination.y)
+  if (streamReveal >= 1) {
+    ctx.quadraticCurveTo(control.x, control.y, destination.x, destination.y)
+  } else {
+    for (let i = 1; i <= 32; i++) {
+      const p = pointAt((i / 32) * streamReveal)
+      ctx.lineTo(p.x, p.y)
+    }
+  }
   ctx.stroke()
   ctx.setLineDash([])
 
@@ -69,10 +104,8 @@ function drawLens(
   const spacing = [0.16, 0.4, 0.66, 0.92]
   for (const [index, offset] of spacing.entries()) {
     const t = (offset + time * 0.19) % 1
-    const inv = 1 - t
-    const x = inv * inv * start.x + 2 * inv * t * control.x + t * t * destination.x
-    const y = inv * inv * start.y + 2 * inv * t * control.y + t * t * destination.y
-    ctx.globalAlpha = 0.34 + t * 0.62
+    const { x, y } = pointAt(t)
+    ctx.globalAlpha = (0.34 + t * 0.62) * dotReveal
     ctx.beginPath()
     ctx.arc(x, y, (mobile ? 1.7 : 2.2) + index * (mobile ? 0.72 : 0.85), 0, Math.PI * 2)
     ctx.fill()
@@ -95,9 +128,12 @@ export function mountHeroMotion(root: HTMLElement) {
   let frame = 0
   let elapsed = 0
   let lastTime = 0
+  let step = Number(root.dataset.step ?? 0)
 
   const render = () => {
-    if (geometry) drawLens(ctx, geometry, brass, elapsed, Number(root.dataset.step ?? 0))
+    if (!geometry) return
+    const intro = motion.matches ? 1 : Math.min(1, elapsed / INTRO_SECONDS)
+    drawLens(ctx, geometry, brass, elapsed, step, intro)
   }
 
   const measure = () => {
@@ -133,8 +169,11 @@ export function mountHeroMotion(root: HTMLElement) {
   }
 
   const animate = (now: number) => {
-    if (lastTime) elapsed += Math.min(now - lastTime, 50) / 1000
+    const dt = lastTime ? Math.min(now - lastTime, 50) / 1000 : 0
+    elapsed += dt
     lastTime = now
+    // Ease the stream toward the hovered Loom step instead of jumping.
+    step += (Number(root.dataset.step ?? 0) - step) * Math.min(1, dt * 9)
     render()
     frame = requestAnimationFrame(animate)
   }
@@ -153,6 +192,7 @@ export function mountHeroMotion(root: HTMLElement) {
     if (motion.matches) {
       stop()
       elapsed = 0
+      step = Number(root.dataset.step ?? 0)
       render()
     } else if (!frame) {
       frame = requestAnimationFrame(animate)

@@ -1,9 +1,11 @@
+import { useEffect } from 'react'
 import { H5_LINK } from '../content/site'
 import { Footer } from '../shared/Footer'
 import { ContextaMark } from '../shared/marks'
 import { ThemeToggle } from '../shared/ThemeToggle'
 import { TopBar } from '../shared/TopBar'
 import { Hero } from './Hero'
+import { mountHomeMotion } from './page-motion'
 import { Sections } from './Sections'
 
 function WebEntry() {
@@ -17,6 +19,8 @@ function WebEntry() {
 }
 
 export function App() {
+  useEffect(() => mountHomeMotion(), [])
+
   return (
     <div className="home-shell">
       <TopBar
@@ -31,6 +35,7 @@ export function App() {
           </>
         }
         actions={<ThemeToggle />}
+        extra={<div className="scroll-progress" data-scroll-progress aria-hidden="true" />}
       >
         <a className="home-learn-nav" href="/learn/">
           语境助手

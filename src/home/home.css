@@ -103,6 +103,10 @@
   color: var(--brass);
 }
 
+.home-headline .split-line {
+  display: inline-block;
+}
+
 .home-hero-stage {
   flex: 1;
   align-items: center;
@@ -432,7 +436,8 @@
     line-height: 1.24;
   }
 
-  .home-headline em {
+  .home-headline em,
+  .home-headline .split-line {
     display: block;
   }
 
@@ -534,6 +539,49 @@
   .home-footer nav {
     gap: 12px;
   }
+}
+
+/* Motion layer: initial states are set by JS only after html.motion-on, never in SSR HTML. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+html.lenis.lenis-smooth,
+html.motion-on {
+  scroll-behavior: auto;
+}
+
+html.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+.split-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+.split-inner,
+.split-char {
+  display: inline-block;
+}
+
+.home-top .scroll-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--brass);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+html:not(.motion-on) .home-top .scroll-progress {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

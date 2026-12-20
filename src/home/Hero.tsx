@@ -10,6 +10,19 @@ import { CopyName } from './CopyName'
 import { LOOM_STEPS } from './content'
 import { mountHeroMotion } from './motion'
 
+const HEADLINE = ['在真句子里练词，', '每题都有人把关。'] as const
+
+const HEADLINE_CHARS = HEADLINE.map((line) =>
+  [...line].map((char, index) => ({ id: `${index}-${char}`, char })),
+)
+
+const splitChars = (line: number) =>
+  (HEADLINE_CHARS[line] ?? []).map(({ id, char }) => (
+    <span key={id} className="split-char">
+      {char}
+    </span>
+  ))
+
 const SCREENS = [
   { label: '词卡', light: cardLight, dark: cardDark, alt: '语境助手词卡界面' },
   { label: '题组', light: questionLight, dark: questionDark, alt: '语境助手语境题组界面' },
@@ -38,8 +51,13 @@ export function Hero() {
   return (
     <section className="home-hero" ref={rootRef} aria-labelledby="home-title" data-step={step}>
       <canvas className="home-hero-canvas" inert />
-      <h1 className="home-headline" id="home-title">
-        在真句子里练词，<em>每题都有人把关。</em>
+      <h1 className="home-headline" id="home-title" aria-label={HEADLINE.join('')}>
+        <span className="split-line" aria-hidden="true">
+          {splitChars(0)}
+        </span>
+        <em className="split-line" aria-hidden="true">
+          {splitChars(1)}
+        </em>
       </h1>
       <div className="home-hero-stage">
         <aside className="home-loom-cluster" aria-label="Edition Loom">
@@ -74,7 +92,7 @@ export function Hero() {
         </a>
 
         <div className="home-focal-core">
-          <div className="home-device">
+          <div className="home-device" data-screen={screen}>
             <img src={dark ? shot.dark : shot.light} alt={shot.alt} />
           </div>
           <fieldset className="home-seg-switch" aria-label="切换实机画面">

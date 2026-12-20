@@ -314,14 +314,34 @@
   transform: scale(0.985);
 }
 
-.home-copy-feedback {
-  color: var(--ink-2);
-  font-size: 14px;
-  line-height: 1.5;
+.home-primary {
+  display: inline-grid;
+  place-items: center;
 }
 
-.home-copy-feedback:not(:empty) {
-  margin-top: 8px;
+.home-primary-label {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  transition:
+    opacity 0.25s ease,
+    transform 0.3s var(--ease-out),
+    visibility 0.25s;
+}
+
+.home-primary-label[aria-hidden="true"] {
+  opacity: 0;
+  transform: translateY(6px);
+  visibility: hidden;
+}
+
+.home-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .home-footer-wrap {

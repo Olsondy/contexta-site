@@ -4,6 +4,7 @@
 import hashlib
 import importlib.util
 import io
+import json
 import os
 from pathlib import Path
 import tarfile
@@ -195,6 +196,72 @@ class DeploymentTests(unittest.TestCase):
             receiver.receive(self.root, io.BytesIO(body), f"contexta-site deploy {release} {checksum}")
         self.assertFalse((self.root / "current").exists())
         self.assertEqual(list((self.root / "incoming").iterdir()), [])
+
+    def incremental(self, version, files, manifest):
+        release = "c" * 40 + f"-20-{version}"
+        archive = self.root / "incoming" / f"{release}.tar.gz"
+        entries = {"manifest.json": json.dumps(manifest).encode(), **files}
+        with tarfile.open(archive, "w:gz") as output:
+            for name, body in entries.items():
+                member = tarfile.TarInfo(name)
+                member.size = len(body)
+                output.addfile(member, io.BytesIO(body))
+        return archive, release, hashlib.sha256(archive.read_bytes()).hexdigest()
+
+    def test_incremental_release_reuses_unchanged_files(self):
+        self.activate(self.archive(1, {"site/media/film.mp4": b"film"}))
+        before = receiver.load_activation().current_manifest(self.root)
+        manifest = {**before, "site/index.html": sha("version 2")}
+        self.activate(self.incremental(2, {"site/index.html": b"version 2"}, manifest))
+        self.assertEqual((self.root / "current/site/index.html").read_text(), "version 2")
+        self.assertEqual((self.root / "current/site/media/film.mp4").read_text(), "film")
+        self.assertEqual(receiver.load_activation().current_manifest(self.root), manifest)
+
+    def test_incremental_release_drops_files_missing_from_manifest(self):
+        self.activate(self.archive(1, {"site/media/old.jpg": b"old"}))
+        manifest = receiver.load_activation().current_manifest(self.root)
+        del manifest["site/media/old.jpg"]
+        self.activate(self.incremental(2, {}, manifest))
+        self.assertFalse((self.root / "current/site/media/old.jpg").exists())
+
+    def test_incremental_release_rejects_hash_mismatches(self):
+        self.activate(self.archive(1))
+        manifest = receiver.load_activation().current_manifest(self.root)
+        cases = {
+            "reused file differs": ({}, {**manifest, "site/learn/index.html": "0" * 64}),
+            "reused file missing": ({}, {**manifest, "site/media/film.mp4": sha("film")}),
+            "upload differs": ({"site/index.html": b"tampered"}, {**manifest, "site/index.html": sha("version 2")}),
+            "upload unlisted": ({"site/extra.js": b"x"}, manifest),
+            "bad manifest path": ({}, {**manifest, "site/run.sh": sha("x")}),
+        }
+        for index, (label, (files, listed)) in enumerate(cases.items(), 2):
+            with self.subTest(label), self.assertRaises(ValueError):
+                self.activate(self.incremental(index, files, listed))
+        self.assertEqual((self.root / "current/site/index.html").read_text(), "version 1")
+
+    def test_receiver_manifest_lists_current_release(self):
+        out = io.StringIO()
+        receiver.manifest(self.root, out)
+        self.assertEqual(json.loads(out.getvalue()), {})
+        self.activate(self.archive(1))
+        out = io.StringIO()
+        receiver.manifest(self.root, out)
+        self.assertEqual(json.loads(out.getvalue())["site/index.html"], sha("version 1"))
+
+    def test_packager_uploads_only_changed_files(self):
+        dist = self.dist({"index.html": "new", "learn/index.html": "l", "studio/index.html": "s", "media/film.mp4": "film"})
+        files = package.validate(dist)
+        base = {"site/index.html": sha("old"), "site/learn/index.html": sha("l"), "site/studio/index.html": sha("s"), "site/media/film.mp4": sha("film")}
+        output = self.root / "site.tar.gz"
+        package.package(dist, files, output, base)
+        with tarfile.open(output) as archive:
+            self.assertEqual(archive.getnames(), ["manifest.json", "site/index.html"])
+            manifest = json.loads(archive.extractfile("manifest.json").read())
+        self.assertEqual(len(manifest), 4)
+
+
+def sha(text):
+    return hashlib.sha256(text.encode()).hexdigest()
 
 
 if __name__ == "__main__":

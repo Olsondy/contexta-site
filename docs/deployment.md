@@ -49,7 +49,7 @@ sudo install -m 644 -o root -g root receive-site.py activate-site.py \
 restrict,command="/usr/bin/timeout 180 /usr/bin/python3 -I -B /usr/local/libexec/contexta-site/receive-site.py" ssh-ed25519 <Site 部署公钥内容> contexta-site-github-actions
 ```
 
-`restrict` 禁用终端、端口转发、Agent/X11 转发和用户 SSH rc；强制命令仅接受 `contexta-site deploy <commit-run-attempt> <sha256>`，从标准输入读取最多 32 MiB 的压缩静态归档，再调用固定的校验与激活脚本。超时为 180 秒，Python 使用隔离模式。普通命令、交互式登录、`sudo`、远程 Python、SFTP 和 SCP 都不在允许范围内，不能用这把密钥读取或写入任意服务器文件。
+`restrict` 禁用终端、端口转发、Agent/X11 转发和用户 SSH rc；强制命令只接受两条命令：`contexta-site manifest` 只读输出当前版本各公开文件的 SHA-256；`contexta-site deploy <commit-run-attempt> <sha256>` 从标准输入读取最多 32 MiB 的压缩静态归档，再调用固定的校验与激活脚本。超时为 180 秒，Python 使用隔离模式。普通命令、交互式登录、`sudo`、远程 Python、SFTP 和 SCP 都不在允许范围内，不能用这把密钥读取或写入任意服务器文件。
 
 限制作用于这一把密钥，不改变登录账号经其他管理密钥获得的权限。仅添加 `restrict` 而没有强制命令仍会允许执行远程命令；不得移除强制命令或把它改回从标准输入执行 Python。接收脚本、激活脚本及父目录必须归 root 所有且不可由普通用户写入。
 
@@ -90,16 +90,20 @@ gh workflow run deploy-site.yml --ref main --repo Olsondy/contexta-site
 ## 日常修改
 
 1. 修改 `src/` 或页面 HTML，用 `pnpm dev` 本地预览。宣传片换片时，用 contexta-resources 里的新成片运行 `./scripts/promo-web.sh <竖版.mp4> <横版.mp4>`。
-2. 运行 `pnpm build && python3 scripts/package-site.py` 校验发布内容：三页必须存在且已预渲染，HTML/CSS 引用的文件必须都在 `dist/` 内，文件类型限于页面、脚本、样式、字体、图片和 MP4，压缩归档不超过 32 MiB。
+2. 运行 `pnpm build && python3 scripts/package-site.py` 校验发布内容：三页必须存在且已预渲染，HTML/CSS 引用的文件必须都在 `dist/` 内，文件类型限于页面、脚本、样式、字体、图片和 MP4，全量压缩归档不超过 32 MiB。
 3. 提交推送 `main`，查看 Actions 的构建、校验和部署结果。只改文档或宣传短片源码不会自动部署；需要时可手动触发。
 
-工作流不使用 `git archive` 打包整个仓库，只打包经过校验的 `dist/`。版本名由完整 commit SHA、run ID 和 attempt 组成。`deploy-site.sh` 通过一次 SSH 把静态归档发送给固定接收脚本，不上传或执行客户端提供的代码。远端核对 SHA-256 和归档路径，拒绝越界文件、链接、重复成员及缺少必要文件的归档，上传或校验失败不会改变当前指针。
+工作流不使用 `git archive` 打包整个仓库，只打包经过校验的 `dist/`。版本名由完整 commit SHA、run ID 和 attempt 组成。
+
+发布是增量的：`deploy-site.sh` 先用 `contexta-site manifest` 取回当前版本的文件哈希，`package-site.py --base` 据此只打包内容变化的文件，并附上列出全部文件与 SHA-256 的 `manifest.json`；再通过一次 SSH 把归档发送给固定接收脚本，不上传或执行客户端提供的代码。宣传片未变化时归档只有页面、脚本与样式，跨境线路变慢也能在超时内完成；换片时仍需上传完整视频。
+
+远端核对归档 SHA-256 和路径，拒绝越界文件、链接、重复成员及缺少必要文件的归档；清单中未随归档上传的文件从当前版本硬链接（跨文件系统时复制）进新版本，逐个核对哈希，上传文件也须与清单一致，清单之外的文件不进入新版本。任一校验失败都不会改变当前指针。每个版本目录仍是完整站点，回退方式不变。不带 `manifest.json` 的归档按全量版本处理。
 
 ## 目录与回退
 
 ```text
 /srv/contexta/site/
-├── incoming/                         待校验的归档；成功激活后删除
+├── incoming/                         待校验的归档；激活或校验失败后删除（被超时强杀时可能残留 .upload-*，可手动清理）
 ├── releases/<commit>-<run>-<attempt>/
 │   ├── release.txt                   commit/run 与归档 SHA-256
 │   └── site/

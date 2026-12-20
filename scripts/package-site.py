@@ -2,6 +2,9 @@
 """Validate the built site (dist/) and package only its public files."""
 
 import argparse
+import hashlib
+import io
+import json
 from html.parser import HTMLParser
 from pathlib import Path
 import re
@@ -78,9 +81,43 @@ def validate(dist):
     return files
 
 
+def sha256(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load_base(path):
+    """Read the server's current manifest; files with the same hash are left out of the archive."""
+    base = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(base, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in base.items()):
+        raise ValueError(f"{path} is not a path-to-SHA-256 manifest")
+    return base
+
+
+def package(dist, files, output, base=None):
+    """Write manifest.json (every file and its hash) plus the files that differ from base."""
+    dist = dist.resolve()
+    names = {path: "site/" + path.relative_to(dist).as_posix() for path in files}
+    manifest = {names[path]: sha256(path) for path in files}
+    changed = [path for path in files if (base or {}).get(names[path]) != manifest[names[path]]]
+    with tarfile.open(output, "w:gz") as archive:
+        def add(name, stream, size):
+            info = tarfile.TarInfo(name)
+            info.size = size
+            info.mode = 0o644
+            archive.addfile(info, stream)
+
+        body = json.dumps(manifest, separators=(",", ":"), sort_keys=True).encode()
+        add("manifest.json", io.BytesIO(body), len(body))
+        for path in changed:
+            with path.open("rb") as stream:
+                add(names[path], stream, path.stat().st_size)
+    return changed
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, help="Optional .tar.gz output; omit to validate only")
+    parser.add_argument("--base", type=Path, help="Server manifest; unchanged files are reused there instead of uploaded")
     args = parser.parse_args()
     dist = Path(__file__).resolve().parents[1] / "dist"
     files = validate(dist)
@@ -88,19 +125,11 @@ def main():
         output = args.output.resolve()
         if dist in output.parents:
             raise ValueError("Archive must be outside dist/")
-        with tarfile.open(output, "w:gz") as archive:
-            for path in files:
-                info = archive.gettarinfo(str(path), "site/" + path.relative_to(dist).as_posix())
-                info.uid = info.gid = 0
-                info.uname = info.gname = ""
-                info.mode = 0o644
-                info.mtime = 0
-                with path.open("rb") as stream:
-                    archive.addfile(info, stream)
+        changed = package(dist, files, output, load_base(args.base) if args.base else None)
         size = output.stat().st_size
         if size > UPLOAD_BUDGET:
             raise ValueError(f"Archive is {size / 2**20:.1f} MiB; the receiver accepts {UPLOAD_BUDGET // 2**20} MiB")
-        print(f"Packaged {len(files)} public files ({size / 2**20:.1f} MiB): {output.name}")
+        print(f"Packaged {len(changed)} of {len(files)} public files ({size / 2**20:.1f} MiB): {output.name}")
     else:
         print(f"Validated {len(files)} public files.")
 

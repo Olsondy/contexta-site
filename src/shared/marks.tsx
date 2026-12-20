@@ -1,7 +1,7 @@
 export function ContextaMark() {
   return (
     <svg className="mark" viewBox="0 0 100 100" aria-hidden="true">
-      <g transform="matrix(1.12 0 0 1.12 -6 -6)">
+      <g transform="matrix(1.2 0 0 1.2 -17.8 -16.4)">
         <path
           d="M69 26 A31 31 0 1 1 27 67"
           fill="none"

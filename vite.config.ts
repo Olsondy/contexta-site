@@ -4,13 +4,17 @@ import { defineConfig } from 'vite'
 
 const page = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
-// Two static pages: / (Contexta) and /studio/ (Edition Loom). Hashed bundles land in assets/.
+// Three static pages: / (home), /learn/ (Contexta), and /studio/ (Edition Loom).
 export default defineConfig({
   plugins: [react()],
   build: {
     assetsInlineLimit: 0,
     rolldownOptions: {
-      input: { contexta: page('index.html'), studio: page('studio/index.html') },
+      input: {
+        home: page('index.html'),
+        learn: page('learn/index.html'),
+        studio: page('studio/index.html'),
+      },
     },
   },
 })

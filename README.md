@@ -8,7 +8,8 @@ In Contexta, you pick a wordbook, choose a word and work through its set of cont
 
 | Page | Path |
 | --- | --- |
-| Contexta, for learners | [`/`](https://mycontexta.com/) |
+| Home | [`/`](https://mycontexta.com/) |
+| Contexta, for learners | [`/learn/`](https://mycontexta.com/learn/) |
 | Edition Loom | [`/studio/`](https://mycontexta.com/studio/) |
 
 ## Tech stack
@@ -21,7 +22,7 @@ Requires Node.js 22.12+ and pnpm 10.
 
 ```bash
 pnpm install
-pnpm dev       # http://127.0.0.1:5173 (/ and /studio/)
+pnpm dev       # http://127.0.0.1:5173 (/, /learn/ and /studio/)
 pnpm build     # type-check, build and prerender to dist/
 pnpm preview   # serve dist/
 pnpm check     # Biome lint and format check
@@ -31,14 +32,12 @@ pnpm check     # Biome lint and format check
 
 | Path | Contents |
 | --- | --- |
-| `index.html`, `studio/index.html` | HTML entry points of the two pages |
-| `src/contexta/`, `src/studio/` | Components, styles and motion for each page |
+| `index.html`, `learn/index.html`, `studio/index.html` | HTML entry points of the three pages |
+| `src/home/`, `src/contexta/`, `src/studio/` | Components, styles and motion for each page |
 | `src/shared/` | Shared shell: design tokens, fonts, top bar, footer, theme toggle, logo |
 | `src/content/` | Sample word cards and site settings (Mini Program name, links, promo film) |
 | `public/` | Files published as-is: favicon and the web promo film |
-| `scripts/` | Prerendering, font subsetting, promo transcoding, packaging and deployment |
-| `promo/` | Source and finals of the promo films, one directory per version (not published) |
-| `prototypes/` | Design direction prototypes (not published) |
+| `scripts/` | Prerendering, promo transcoding, packaging and deployment |
 
 ## Documentation
 
@@ -47,4 +46,3 @@ All documents below are in Chinese.
 - [docs/deployment.md](docs/deployment.md): build, packaging and automatic deployment from `main`
 - [PRODUCT.md](PRODUCT.md): what the site may and may not say about the product
 - [DESIGN.md](DESIGN.md): visual system and page structure
-- [promo/README.md](promo/README.md): promo films and how they are made

@@ -1,12 +1,5 @@
 .DS_Store
 .impeccable/review/
-promo/v4/out/*.wav
-promo/v4/out/vo/
-promo/v4/out/still-*.png
-promo/v5/out/audio/
-promo/v5/out/vo/
-promo/v5/out/*/master/
-promo/v5/out/*/*-pop-vo.mp4
 
 # Local secrets (API keys)
 .env/
@@ -16,3 +9,6 @@ promo/v5/out/*/*-pop-vo.mp4
 node_modules/
 dist/
 .ssr/
+
+# Python
+__pycache__/

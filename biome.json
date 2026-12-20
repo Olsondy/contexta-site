@@ -6,16 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": [
-      "**",
-      "!**/dist",
-      "!**/node_modules",
-      "!**/promo",
-      "!**/prototypes",
-      "!**/public/media",
-      "!**/.ssr",
-      "!**/*.md"
-    ]
+    "includes": ["**", "!**/dist", "!**/node_modules", "!**/public/media", "!**/.ssr", "!**/*.md"]
   },
   "formatter": {
     "enabled": true,

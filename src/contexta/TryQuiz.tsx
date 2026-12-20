@@ -1,132 +1,278 @@
-import { useRef, useState } from 'react'
+import { Fragment, useRef, useState } from 'react'
+import { DEPOSIT_QUIZZES, DEPOSIT_SENSES, type QuizOption } from '../content/quiz'
 
-type Option = { key: string; en: string; zh: string; why: string; correct?: boolean }
-
-const OPTIONS: Option[] = [
-  {
-    key: 'A',
-    en: 'A rental fee kept by the observatory.',
-    zh: '由天文台收取且不退还的租金。',
-    why: '同样涉及借用时交钱，但不退还的租金与本句明确的退还条件不符。',
-  },
-  {
-    key: 'B',
-    en: 'The full price paid to own the telescope.',
-    zh: '为拥有望远镜而支付的全款。',
-    why: '阿米尔是在借望远镜，之后还要归还，并非购买。',
-  },
-  {
-    key: 'C',
-    en: 'A payment for repairing an already broken telescope.',
-    zh: '为维修一台已经损坏的望远镜而支付的钱。',
-    why: '文中没有说望远镜已经损坏，也没有维修付款。',
-  },
-  {
-    key: 'D',
-    en: 'Money held as security for the borrowed telescope.',
-    zh: '为借出的望远镜提供担保而暂时保留的钱。',
-    why: '准确体现为了保证仪器完好归还而暂时交钱的含义。',
-    correct: true,
-  },
-]
+function renderHighlightedExample(en: string, target: string) {
+  const re = new RegExp(`\\b(${target})\\b`, 'i')
+  const match = re.exec(en)
+  if (!match || match.index === undefined) return en
+  const before = en.slice(0, match.index)
+  const hit = match[0]
+  const after = en.slice(match.index + hit.length)
+  return (
+    <>
+      {before}
+      <span className="t">{hit}</span>
+      {after}
+    </>
+  )
+}
 
 export function TryQuiz() {
-  const [picked, setPicked] = useState<string | null>(null)
+  const [curIdx, setCurIdx] = useState(0)
+  const [pickedKey, setPickedKey] = useState<QuizOption['key'] | null>(null)
+  const [revealedDirectly, setRevealedDirectly] = useState(false)
   const [assist, setAssist] = useState(false)
-  const first = useRef<HTMLButtonElement>(null)
-  const answered = picked !== null
-  const resultOf = (o: Option) =>
-    !answered ? undefined : o.correct ? 'correct' : o.key === picked ? 'wrong' : 'other'
+  const [sensesExpanded, setSensesExpanded] = useState(false)
+  const firstOptRef = useRef<HTMLButtonElement>(null)
+
+  const quiz = DEPOSIT_QUIZZES[curIdx] ?? DEPOSIT_QUIZZES[0]
+  if (!quiz) return null
+
+  const answered = pickedKey !== null || revealedDirectly
+  const isCorrect = pickedKey === quiz.answerKey
+
+  const switchQuiz = (nextIdx: number) => {
+    setCurIdx(nextIdx)
+    setPickedKey(null)
+    setRevealedDirectly(false)
+    setSensesExpanded(false)
+  }
+
+  const resetCurrent = () => {
+    setPickedKey(null)
+    setRevealedDirectly(false)
+    setSensesExpanded(false)
+    firstOptRef.current?.focus()
+  }
+
+  const resultOf = (key: QuizOption['key']) => {
+    if (!answered) return undefined
+    if (key === quiz.answerKey) return 'correct'
+    if (key === pickedKey) return 'wrong'
+    return 'other'
+  }
+
+  const verdictText = revealedDirectly
+    ? `已查看答案（${quiz.answerKey}）· 记入需复习`
+    : isCorrect
+      ? `回答正确（${quiz.answerKey}）· 原文依据已高亮`
+      : `选择 ${pickedKey}，正确答案 ${quiz.answerKey} · 已记入需复习`
+
+  // Group adjacent evidence segments so background highlight stays continuous across target word
+  const renderPassage = () => {
+    const out: React.ReactNode[] = []
+    let evBuf: React.ReactNode[] = []
+    const flushEv = (key: string) => {
+      if (evBuf.length) {
+        out.push(
+          <span key={key} className="ev">
+            {evBuf}
+          </span>,
+        )
+        evBuf = []
+      }
+    }
+    let offset = 0
+    for (const seg of quiz.passage) {
+      const segKey = `${quiz.id}-${offset}`
+      offset += seg.text.length
+      const node = seg.target ? (
+        <span key={segKey} className="target">
+          {seg.text}
+        </span>
+      ) : (
+        <Fragment key={segKey}>{seg.text}</Fragment>
+      )
+      if (seg.evidence) {
+        evBuf.push(node)
+      } else {
+        flushEv(`ev-${segKey}`)
+        out.push(node)
+      }
+    }
+    flushEv('ev-end')
+    return out
+  }
 
   return (
-    <section className="try wrap" id="try" aria-labelledby="try-title">
-      <div className="try-head">
-        <h2 id="try-title">试一题。</h2>
-        <p className="kicker">Try one · deposit</p>
-      </div>
-      <div
-        className="quiz"
-        data-state={answered ? 'answered' : undefined}
-        data-assist={assist ? '' : undefined}
-      >
-        <div>
-          <div className="q-meta">
-            <span>托福·综合词汇 · 非官方内容</span>
-            <button
-              type="button"
-              className="assist"
-              aria-pressed={assist}
-              onClick={() => setAssist(!assist)}
-            >
-              <i />
-              中文辅助
-            </button>
-          </div>
-          <p className="passage" lang="en">
-            To borrow a telescope from the campus observatory, Amir left a{' '}
-            <span className="t">deposit</span> that{' '}
-            <span className="ev">
-              would be returned when he brought the instrument back undamaged
+    <section className="band" id="try" aria-labelledby="try-title">
+      <div className="wrap">
+        <div className="sec-head">
+          <h2 id="try-title">
+            <span className="split-line">
+              <span className="split-inner">刚在片子里见过的 deposit，</span>
             </span>
-            .
-          </p>
-          <p className="zh">
-            为了从校园天文台借用望远镜，阿米尔交了一笔押金；在他完好无损地归还仪器后，这笔钱会退还。
-          </p>
-          <p className="prompt" lang="en">
-            What does deposit mean in this context?
-          </p>
-          <p className="zh">deposit 在此语境中是什么意思？</p>
-          {answered && (
-            <div className="explain">
-              <div className="row">
-                <h3>依据</h3>
-                <p>钱会在仪器完好归还后退还，说明它是借用设备时提供的担保，即押金。</p>
-              </div>
-              <div className="row">
-                <h3>最强迷惑项对比</h3>
-                <p>
-                  区别在于这笔钱是临时担保还是借用服务的费用。A
-                  表示天文台保留的租金，无法解释文中的退款；D 能解释满足条件后退钱的安排。
-                </p>
-              </div>
-              <div className="after">
-                <button
-                  type="button"
-                  className="btn line"
-                  onClick={() => {
-                    setPicked(null)
-                    first.current?.focus()
-                  }}
-                >
-                  重新作答
-                </button>
-                <a className="btn" href="#get">
-                  去小程序继续
-                </a>
-              </div>
-            </div>
-          )}
+            <span className="split-line">
+              <span className="split-inner">现在自己判一次。</span>
+            </span>
+          </h2>
         </div>
-        <ul className="opts">
-          {OPTIONS.map((o, i) => (
-            <li key={o.key}>
+
+        <div
+          className="quiz-shell"
+          id="quizShell"
+          data-answered={String(answered)}
+          data-assist={String(assist)}
+        >
+          <div className="quiz-bar">
+            <div className="quiz-tabs" role="tablist" aria-label="示例题切换">
+              {DEPOSIT_QUIZZES.map((q, idx) => (
+                <button
+                  key={q.id}
+                  type="button"
+                  className="q-tab"
+                  role="tab"
+                  aria-selected={idx === curIdx}
+                  onClick={() => switchQuiz(idx)}
+                >
+                  {q.tabLabel}
+                </button>
+              ))}
+            </div>
+            <div className="quiz-tools">
+              <span className="sample-tag">托福·综合词汇 · 非官方内容</span>
               <button
                 type="button"
-                className="opt"
-                ref={i === 0 ? first : undefined}
-                data-result={resultOf(o)}
-                aria-disabled={answered || undefined}
-                onClick={() => !answered && setPicked(o.key)}
+                className="tool-btn"
+                aria-pressed={assist}
+                onClick={() => setAssist((v) => !v)}
               >
-                <b>{o.key}</b>
-                <span lang="en">{o.en}</span>
-                <em className="zh">{o.zh}</em>
-                <em className="why">{o.why}</em>
+                {assist ? '中文辅助：开' : '中文辅助：关'}
               </button>
-            </li>
-          ))}
-        </ul>
+              <button
+                type="button"
+                className="tool-btn"
+                onClick={() => {
+                  if (!answered) setRevealedDirectly(true)
+                }}
+              >
+                直接查看答案
+              </button>
+            </div>
+          </div>
+
+          <div className="quiz-grid">
+            <div>
+              <p className="passage" id="qPassage" lang="en">
+                {renderPassage()}
+              </p>
+              <div className="assist-block">{quiz.passageZh}</div>
+              <p className="prompt-en" id="qPromptEn" lang="en">
+                {quiz.promptEn}
+              </p>
+              <div className="assist-block">{quiz.promptZh}</div>
+
+              <div className="explain-box" id="explainBox">
+                <span className={`verdict-pill ${isCorrect ? 'ok' : 'bad'}`}>{verdictText}</span>
+                <div className="evidence-block">
+                  <strong>依据与定论</strong>
+                  <p>{quiz.evidenceZh}</p>
+                </div>
+                <div className="cmp-grid">
+                  <div className="cmp-col good">
+                    <h4>正确项关键点</h4>
+                    <p>{quiz.cmpGood}</p>
+                  </div>
+                  <div className="cmp-col trap">
+                    <h4>最强迷惑项辨析</h4>
+                    <p>{quiz.cmpTrap}</p>
+                  </div>
+                </div>
+                <div className="explain-actions">
+                  <button type="button" className="btn btn-line" onClick={resetCurrent}>
+                    重新作答
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-accent"
+                    onClick={() => switchQuiz((curIdx + 1) % DEPOSIT_QUIZZES.length)}
+                  >
+                    换下一道 deposit 语境题
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <ul className="opt-list" id="optList">
+              {quiz.options.map((opt, idx) => (
+                <li key={opt.key} className="opt-item">
+                  <button
+                    ref={idx === 0 ? firstOptRef : undefined}
+                    type="button"
+                    className="opt-btn"
+                    data-result={resultOf(opt.key)}
+                    aria-disabled={answered || undefined}
+                    onClick={() => {
+                      if (!answered) setPickedKey(opt.key)
+                    }}
+                  >
+                    <span className="opt-key">{opt.key}</span>
+                    <span>
+                      <span className="opt-en" lang="en">
+                        {opt.en}
+                      </span>
+                      <span className="opt-zh">{opt.zh}</span>
+                      <span className="opt-why">{opt.why}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="more-senses" id="moreSenses">
+            <button
+              type="button"
+              className="more-senses-toggle"
+              aria-expanded={sensesExpanded}
+              aria-controls="moreSensesPanel"
+              onClick={() => setSensesExpanded((v) => !v)}
+            >
+              <span>deposit 的 4 个意思</span>
+              <span className="more-senses-action">
+                <span>{sensesExpanded ? '收起' : '展开'}</span>
+                <svg
+                  className="more-senses-chev"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </span>
+            </button>
+            <div className="more-senses-panel" id="moreSensesPanel" hidden={!sensesExpanded}>
+              <ul className="more-senses-grid">
+                {DEPOSIT_SENSES.map((s, idx) => {
+                  const isCurrent = idx === quiz.senseIndex
+                  return (
+                    <li
+                      key={`${s.pos}-${s.zh}`}
+                      className="sense-item"
+                      data-current={isCurrent ? 'true' : undefined}
+                    >
+                      <div className="sense-head">
+                        <span className="sense-pos">{s.pos}</span>
+                        <span className="sense-zh">{s.zh}</span>
+                        {isCurrent && <span className="sense-cur">本题</span>}
+                      </div>
+                      <p className="sense-en" lang="en">
+                        {renderHighlightedExample(s.exampleEn, s.target)}
+                      </p>
+                      <p className="sense-cn">{s.exampleZh}</p>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   )

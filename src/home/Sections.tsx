@@ -23,7 +23,9 @@ function Trial() {
       <div className="home-section-container">
         <div className="home-trial-grid">
           <h2 id="home-trial-title" className="home-section-title">
-            试一题
+            <span className="split-line">
+              <span className="split-inner">试一题</span>
+            </span>
           </h2>
           <div className="home-quiz">
             <div className="home-quiz-top">
@@ -83,7 +85,7 @@ function Trial() {
                 )
               })}
             </fieldset>
-            <div aria-live="polite">
+            <div className="home-quiz-feedback" aria-live="polite">
               {selected && (
                 <div className="home-quiz-explain">
                   <strong>{correct ? '答对了。' : `应选 ${quiz.answerKey}。`}</strong>
@@ -112,7 +114,9 @@ function LoomOverview() {
             <strong>Edition Loom</strong>
           </div>
           <h2 className="home-section-title" id="home-loom-title">
-            每道题都在这里审定
+            <span className="split-line">
+              <span className="split-inner">每道题都在这里审定</span>
+            </span>
           </h2>
         </div>
         <p className="home-loom-description">
@@ -155,7 +159,11 @@ function Closing() {
                 <span>Contexta｜语境助手</span>
               </div>
               <h2 id="home-closing-title">
-                <span className="home-section-desktop">现在</span>开始第一次语境练习
+                <span className="split-line">
+                  <span className="split-inner">
+                    <span className="home-section-desktop">现在</span>开始第一次语境练习
+                  </span>
+                </span>
               </h2>
             </div>
             <div className="home-closing-actions">

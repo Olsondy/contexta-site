@@ -1,6 +1,6 @@
-import loomMark from '../assets/edition-loom-mark.webp'
 import { STUDIO_ADMIN_URL } from '../content/site'
 import { Footer } from '../shared/Footer'
+import { LoomMark } from '../shared/marks'
 
 export function BoundaryEntry() {
   return (
@@ -82,7 +82,7 @@ export function BoundaryEntry() {
             className="site-foot"
             brand={
               <>
-                <img className="loom-mark" src={loomMark} alt="" width={22} height={22} />
+                <LoomMark size={22} />
                 <span>Edition Loom</span>
               </>
             }

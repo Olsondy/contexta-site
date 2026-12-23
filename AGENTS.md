@@ -10,7 +10,7 @@ contexta-site 的维护说明：mycontexta.com 官网（`/` 综合入口、`/lea
 | `src/home/`、`src/contexta/`、`src/studio/` | 三个页面的组件、样式与动效模块 |
 | `src/shared/` | 共用外壳：令牌与布局 `site.css`、字体、顶栏、页脚、主题切换、Logo |
 | `src/content/` | 示例词卡数据 `words.ts`、试一题与义项数据 `quiz.ts`；小程序名称、入口链接、H5 地址与宣传片路径 `site.ts` |
-| `src/assets/` | Edition Loom 图标、官网「怎么练」10 张浅色/深色小程序截图（`screens/`）与可选小程序码 |
+| `src/assets/` | 官网「怎么练」10 张浅色/深色小程序截图（`screens/`）与可选小程序码 |
 | `public/` | 原样发布的文件：favicon、`media/` 网页版宣传片与封面 |
 | `scripts/` | 预渲染、宣传片转码、打包与部署脚本 |
 | `PRODUCT.md` | 官网可以说什么、不能说什么 |

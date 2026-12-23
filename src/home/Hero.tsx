@@ -1,11 +1,11 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
-import loomMark from '../assets/edition-loom-mark.webp'
 import cardLight from '../assets/screens/01-card.jpg'
 import cardDark from '../assets/screens/01-card-dark.jpg'
 import questionLight from '../assets/screens/02-question.jpg'
 import questionDark from '../assets/screens/02-question-dark.jpg'
 import answeredLight from '../assets/screens/04-answered.jpg'
 import answeredDark from '../assets/screens/04-answered-dark.jpg'
+import { LoomMark, LoomMarkSmall } from '../shared/marks'
 import { CopyName } from './CopyName'
 import { LOOM_STEPS } from './content'
 import { mountHeroMotion } from './motion'
@@ -62,7 +62,7 @@ export function Hero() {
       <div className="home-hero-stage">
         <aside className="home-loom-cluster" aria-label="Edition Loom">
           <div className="home-loom-brand">
-            <img src={loomMark} alt="" />
+            <LoomMark size={24} />
             <strong>Edition Loom</strong>
           </div>
           <div className="home-loom-strip">
@@ -86,7 +86,7 @@ export function Hero() {
           </a>
         </aside>
         <a className="home-loom-pill" href="/studio/">
-          <img src={loomMark} alt="" />
+          <LoomMarkSmall size={17} />
           <strong>Edition Loom</strong>
           <span>起草 · 审核 · 发布 ↗</span>
         </a>

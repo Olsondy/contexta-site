@@ -18,7 +18,7 @@
 | on-accent | `#1c1f1c` | `#ffffff` | 主按钮文字，两种强调色共用 |
 | ok / bad | `#7bc7a4` / `#e0a095` | `#397c5f` / `#a44c42` | 作答对错、退回修改 |
 
-中性色取自小程序的灰绿系（`contexta-client` 的 `tokens.css`）；`/learn/` 学习者页为与宣传片纸面无缝衔接，在 `src/contexta/contexta.css` 中将浅色底微调为 `#fcfbf8` / `#f2f0ea`、深色底为 `#181b18` / `#222522`。三页外壳一致，按页面切换 `--accent`（`/` 与 `/learn/` 用 brass，`/studio/` 用 loom）与顶栏 Logo：Contexta 用圆环字标，Edition Loom 用管理端同款「内容收纳盒」图标（`src/assets/edition-loom-mark.webp`，favicon 为 `public/edition-loom.png`）。`/learn/` 与 `/studio/` 中，另一个产品的颜色只出现在指向它的链接上（如 `/learn/`「了解 Edition Loom 内容工作台」的下划线、`/studio/`「了解 Contexta」的悬停色）。
+中性色取自小程序的灰绿系（`contexta-client` 的 `tokens.css`）；`/learn/` 学习者页为与宣传片纸面无缝衔接，在 `src/contexta/contexta.css` 中将浅色底微调为 `#fcfbf8` / `#f2f0ea`、深色底为 `#181b18` / `#222522`。三页外壳一致，按页面切换 `--accent`（`/` 与 `/learn/` 用 brass，`/studio/` 用 loom）与顶栏 Logo：Contexta 用圆环字标，Edition Loom 用管理端同款「落笔成线」钢笔图标（`src/shared/marks.tsx` 的 `LoomMark`，配色随主题切换；20px 以下用简版 `LoomMarkSmall`；favicon 为 `public/edition-loom-favicon.png`，主屏幕图标为 `public/edition-loom.png`）。`/learn/` 与 `/studio/` 中，另一个产品的颜色只出现在指向它的链接上（如 `/learn/`「了解 Edition Loom 内容工作台」的下划线、`/studio/`「了解 Contexta」的悬停色）。
 
 强调色集中在目标词、主操作与状态上，不铺大面积色块。
 

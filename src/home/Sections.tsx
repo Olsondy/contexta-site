@@ -1,8 +1,7 @@
 import { Fragment, useState } from 'react'
-import loomMark from '../assets/edition-loom-mark.webp'
 import { DEPOSIT_QUIZZES, type QuizOption } from '../content/quiz'
 import { H5_LINK } from '../content/site'
-import { ContextaMark } from '../shared/marks'
+import { ContextaMark, LoomMark } from '../shared/marks'
 import { CopyName } from './CopyName'
 import { LOOM_STEPS } from './content'
 import './sections.css'
@@ -110,7 +109,7 @@ function LoomOverview() {
       <div className="home-section-container home-loom-container">
         <div className="home-loom-heading">
           <div className="home-section-brand">
-            <img src={loomMark} alt="" width={28} height={28} decoding="async" />
+            <LoomMark size={28} />
             <strong>Edition Loom</strong>
           </div>
           <h2 className="home-section-title" id="home-loom-title">
@@ -184,7 +183,7 @@ function Closing() {
           </div>
           <div className="home-closing-secondary">
             <div className="home-closing-loom">
-              <img src={loomMark} alt="" width={32} height={32} decoding="async" />
+              <LoomMark size={32} />
               <h3>Edition Loom</h3>
             </div>
             <a className="home-closing-studio" href="/studio/" aria-label="了解 Edition Loom">

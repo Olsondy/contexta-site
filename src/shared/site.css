@@ -17,6 +17,10 @@
   --on-accent: #1c1f1c;
   --bad: #e0a095;
   --ok: #7bc7a4;
+  --loom-outline: #f3f0fb;
+  --loom-nib: #544878;
+  --loom-shaft: #c26d1f;
+  --loom-thread: #f59e0b;
   color-scheme: dark;
 }
 [data-theme="light"] {
@@ -33,6 +37,10 @@
   --on-accent: #ffffff;
   --bad: #a44c42;
   --ok: #397c5f;
+  --loom-outline: #2b2242;
+  --loom-nib: #ddd6fe;
+  --loom-shaft: #fdba74;
+  --loom-thread: #e57a25;
   color-scheme: light;
 }
 :root {
@@ -130,6 +138,10 @@ button {
     700 24px / 1 "Jaldi",
     var(--en);
   letter-spacing: 0.04em;
+}
+.loom-mark {
+  display: block;
+  flex: none;
 }
 .brand .mark {
   width: 26px;

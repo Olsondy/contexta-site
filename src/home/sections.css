@@ -280,10 +280,6 @@ html.motion-on .home-quiz.lit .home-quiz-sentence mark {
   font: 700 16px / 1.5 var(--en);
 }
 
-.home-section-brand img {
-  border-radius: 7px;
-}
-
 .home-loom-description {
   grid-area: description;
   font-size: 16.5px;
@@ -420,11 +416,6 @@ html.motion-on .home-loom-track::after {
   padding: 44px 0 44px 48px;
 }
 
-.home-closing-loom img {
-  display: block;
-  border-radius: 8px;
-}
-
 .home-closing-loom h3 {
   margin: 12px 0 8px;
   font: 700 21px / 1.3 var(--en);
@@ -532,10 +523,9 @@ html.motion-on .home-loom-track::after {
     margin-bottom: 10px;
   }
 
-  .home-section-brand img {
+  .home-section-brand .loom-mark {
     width: 24px;
     height: 24px;
-    border-radius: 6px;
   }
 
   .home-loom-track {
@@ -612,10 +602,9 @@ html.motion-on .home-loom-track::after {
     gap: 10px;
   }
 
-  .home-closing-loom img {
+  .home-closing-loom .loom-mark {
     width: 24px;
     height: 24px;
-    border-radius: 6px;
   }
 
   .home-closing-loom h3 {

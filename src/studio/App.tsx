@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import loomMark from '../assets/edition-loom-mark.webp'
 import { STUDIO_ADMIN_URL } from '../content/site'
+import { LoomMark } from '../shared/marks'
 import { ThemeToggle } from '../shared/ThemeToggle'
 import { TopBar } from '../shared/TopBar'
 import { BoundaryEntry } from './BoundaryEntry'
@@ -78,7 +78,7 @@ export function App() {
         label="Edition Loom 首页"
         brand={
           <>
-            <img className="loom-mark" src={loomMark} alt="" width={26} height={26} />
+            <LoomMark size={26} />
             <span>Edition Loom</span>
           </>
         }

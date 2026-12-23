@@ -196,12 +196,6 @@ header.stu-top .brand {
   flex-shrink: 0;
 }
 
-.loom-mark {
-  display: block;
-  flex: none;
-  object-fit: contain;
-}
-
 header.stu-top .nav {
   display: flex;
   align-items: center;

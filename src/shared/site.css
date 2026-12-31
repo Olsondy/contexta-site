@@ -17,9 +17,7 @@
   --on-accent: #1c1f1c;
   --bad: #e0a095;
   --ok: #7bc7a4;
-  --loom-outline: #f3f0fb;
-  --loom-nib: #544878;
-  --loom-shaft: #c26d1f;
+  --loom-spine: #a797dd;
   --loom-thread: #f59e0b;
   color-scheme: dark;
 }
@@ -37,9 +35,7 @@
   --on-accent: #ffffff;
   --bad: #a44c42;
   --ok: #397c5f;
-  --loom-outline: #2b2242;
-  --loom-nib: #ddd6fe;
-  --loom-shaft: #fdba74;
+  --loom-spine: #6b58a6;
   --loom-thread: #e57a25;
   color-scheme: light;
 }

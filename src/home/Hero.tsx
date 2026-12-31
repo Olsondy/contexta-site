@@ -5,7 +5,7 @@ import questionLight from '../assets/screens/02-question.jpg'
 import questionDark from '../assets/screens/02-question-dark.jpg'
 import answeredLight from '../assets/screens/04-answered.jpg'
 import answeredDark from '../assets/screens/04-answered-dark.jpg'
-import { LoomMark, LoomMarkSmall } from '../shared/marks'
+import { LoomMark } from '../shared/marks'
 import { CopyName } from './CopyName'
 import { LOOM_STEPS } from './content'
 import { mountHeroMotion } from './motion'
@@ -86,7 +86,7 @@ export function Hero() {
           </a>
         </aside>
         <a className="home-loom-pill" href="/studio/">
-          <LoomMarkSmall size={17} />
+          <LoomMark size={17} />
           <strong>Edition Loom</strong>
           <span>起草 · 审核 · 发布 ↗</span>
         </a>
